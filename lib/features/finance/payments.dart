@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../patients/patient_details.dart';
+import '../../data/repositories/finance_repository.dart';
 import 'common.dart';
 import 'export.dart';
 
