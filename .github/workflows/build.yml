@@ -39,6 +39,8 @@ jobs:
           - { target: web, os: ubuntu-latest, output: build/web }
           - { target: windows, os: windows-latest, output: build/windows/x64/runner/Release }
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
     defaults:
       run:
         shell: bash
@@ -58,32 +60,20 @@ jobs:
       - run: dart run powersync:setup_web
         if: matrix.target == 'web'
       - run: flutter build ${{ matrix.target }} --release $DEFINES
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iyadati-${{ matrix.target }}
-          path: ${{ matrix.output }}
-
-  # ينشر الملفات جاهزة للتنزيل في صفحة Releases (APK مباشر بدون ضغط).
-  release:
-    needs: build
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: out }
-      - name: Publish release
+      # يرفع مباشرة إلى Releases: لا نستعمل Artifacts (حصتها محدودة).
+      - name: Publish to Releases
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir files
-          apk=$(find out -name '*.apk' | head -n 1)
-          if [ -n "$apk" ]; then cp "$apk" files/My-Secret-Clinic.apk; fi
-          exe=$(find out -name '*.exe' | head -n 1)
-          if [ -n "$exe" ]; then (cd "$(dirname "$exe")" && zip -qr "$GITHUB_WORKSPACE/files/My-Secret-Clinic-Windows.zip" .); fi
-          if [ -z "$(ls files)" ]; then echo "nothing was built"; exit 1; fi
-          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" files/* \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          case "${{ matrix.target }}" in
+            apk) file=My-Secret-Clinic.apk; cp "${{ matrix.output }}" "$file" ;;
+            web) file=My-Secret-Clinic-Web.zip; (cd build/web && zip -qr ../../My-Secret-Clinic-Web.zip .) ;;
+            windows) file=My-Secret-Clinic-Windows.zip; (cd build/windows/x64/runner/Release && 7z a ../../../../../My-Secret-Clinic-Windows.zip . > /dev/null) ;;
+          esac
+          tag="build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          # أول مهمة تنتهي تنشئ الإصدار، والبقية ترفع إليه.
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "My Secret Clinic $GITHUB_RUN_NUMBER" \
-            --notes "Android: My-Secret-Clinic.apk — Windows: unzip then run the .exe"
+            --notes "Android: My-Secret-Clinic.apk — Windows: unzip then run the .exe" || true
+          gh release upload "$tag" "$file" --repo "$GITHUB_REPOSITORY" --clobber
