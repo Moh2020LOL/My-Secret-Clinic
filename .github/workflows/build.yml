@@ -31,6 +31,8 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:pw@localhost:5432/bot_test
 
   build:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +60,25 @@ jobs:
       - run: dart run powersync:setup_web
         if: matrix.target == 'web'
       - run: flutter build ${{ matrix.target }} --release $DEFINES
-      - uses: actions/upload-artifact@v4
+
+      - name: Package output
+        run: |
+          if [ "${{ matrix.target }}" == "apk" ]; then
+            cp "${{ matrix.output }}" iyadati-android.apk
+          elif [ "${{ matrix.target }}" == "web" ]; then
+            tar -czf iyadati-web.tar.gz -C "${{ matrix.output }}" .
+          elif [ "${{ matrix.target }}" == "windows" ]; then
+            7z a iyadati-windows.zip "./${{ matrix.output }}/*"
+          fi
+
+      - name: Upload to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
-          name: iyadati-${{ matrix.target }}
-          path: ${{ matrix.output }}
+          tag_name: latest-build
+          name: Latest Build
+          prerelease: true
+          files: |
+            iyadati-android.apk
+            iyadati-web.tar.gz
+            iyadati-windows.zip
