@@ -8,6 +8,7 @@ import 'package:powersync/powersync.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config.dart';
+import 'bot/telegram_bot.dart';
 
 import 'file_store.dart';
 import 'local/connector.dart';
@@ -33,6 +34,7 @@ class AppServices {
   final PatientRepository patients;
   final AppointmentRepository appointments;
   final FinanceRepository finance;
+  late final TelegramBot bot = TelegramBot(this);
 
   /// للنمط السحابي فقط.
   SupabaseClient get supabase => Supabase.instance.client;
@@ -49,7 +51,11 @@ class AppServices {
     final powersync = PowerSyncDatabase(schema: powersyncSchema, path: path);
     await powersync.initialize();
     final services = AppServices._(powersync, AppDatabase(powersync));
-    if (AppConfig.isCloud) services._watchAuth();
+    if (AppConfig.isCloud) {
+      services._watchAuth();
+    } else {
+      unawaited(services.bot.reload());
+    }
     return services;
   }
 

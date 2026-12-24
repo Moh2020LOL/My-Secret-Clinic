@@ -9,6 +9,7 @@ import '../../data/app_services.dart';
 import '../../data/backup.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/clinic_repository.dart';
+import 'bot_screen.dart';
 import '../../domain/enums.dart';
 import '../../domain/scheduling.dart';
 
@@ -373,6 +374,15 @@ class SettingsScreen extends StatelessWidget {
         ),
 
         if (!AppConfig.isCloud) ...[
+          if (_admin)
+            ListTile(
+              leading: const Icon(Icons.smart_toy),
+              title: const Text('البوت والربط (اختياري)'),
+              subtitle: const Text('تيليجرام، Gemini، واتساب'),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const BotScreen()),
+              ),
+            ),
           _title(context, 'النسخ الاحتياطي'),
           const ListTile(
             dense: true,

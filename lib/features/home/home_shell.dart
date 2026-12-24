@@ -6,6 +6,7 @@ import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../finance/finance_screen.dart';
 import '../patients/patients_screen.dart';
+import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../today/today_screen.dart';
 import '../week/week_screen.dart';
@@ -84,6 +85,18 @@ class _HomeShellState extends State<HomeShell> {
             appBar: AppBar(
               title: Text(entries[index].$1),
               actions: [
+                IconButton(
+                  tooltip: 'تذكيرات الغد',
+                  icon: const Icon(Icons.notifications_active),
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => RemindersScreen(
+                        clinic: clinic,
+                        admin: widget.me.role == 'admin',
+                      ),
+                    ),
+                  ),
+                ),
                 if (AppConfig.isCloud) const _SyncBadge(),
                 if (doctors.length > 1)
                   DropdownButton<String>(

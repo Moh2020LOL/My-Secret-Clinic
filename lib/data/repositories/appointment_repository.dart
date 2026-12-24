@@ -70,6 +70,7 @@ class AppointmentRepository {
     required int duration,
     required AppointmentKind kind,
     String? complaint,
+    BookingSource source = BookingSource.manual,
   }) => db
       .into(db.appointments)
       .insert(
@@ -83,7 +84,7 @@ class AppointmentRepository {
           durationMin: Value(duration),
           kind: Value(kind.db),
           status: Value(AppointmentStatus.upcoming.db),
-          source: Value(BookingSource.manual.db),
+          source: Value(source.db),
           chiefComplaint: Value(complaint),
           needsReview: const Value(0),
           createdAt: Value(DateTime.now().toUtc().toIso8601String()),
