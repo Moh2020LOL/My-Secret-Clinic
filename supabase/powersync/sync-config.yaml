@@ -1,0 +1,21 @@
+# ألصقه في PowerSync Dashboard > Sync Streams
+config:
+  edition: 3
+
+streams:
+  clinic_data:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM clinics WHERE id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM staff WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM working_hours WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM day_overrides WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM patients WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM field_settings WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM appointments WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM patient_files WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id())
+      - SELECT * FROM materials WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM devices WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM procedures WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM treatments WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM expenses WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role = 'admin')

@@ -1,0 +1,60 @@
+name: iyadati
+description: My Secret Clinic — نظام العيادات والمواعيد (Offline-First)
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  powersync: ^2.6.5
+  drift: ^2.31.0
+  drift_sqlite_async: ^0.3.1
+  supabase_flutter: ^2.17.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  uuid: ^4.5.1
+  image: ^4.5.0
+  image_picker: ^1.1.2
+  pdf: ^3.11.0
+  share_plus: ^13.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+  drift_dev: ^2.31.0
+  build_runner: any
+  flutter_launcher_icons: any
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/icon.png
+    - assets/fonts/
+  fonts:
+    - family: NotoArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+        - asset: assets/fonts/NotoSansArabic-Bold.ttf
+          weight: 700
+    - family: NotoLatin
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: assets/images/icon.png
+  web:
+    generate: true
+  windows:
+    generate: true
+    icon_size: 256

@@ -1,0 +1,64 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DEFINES: >-
+    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+    --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    --dart-define=POWERSYNC_URL=${{ vars.POWERSYNC_URL }}
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: pw, POSTGRES_DB: bot_test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r server/requirements.txt pytest
+      - run: python -m pytest -q server/tests
+        env:
+          PYTHONPATH: server
+          TEST_DATABASE_URL: postgresql://postgres:pw@localhost:5432/bot_test
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: apk, os: ubuntu-latest, output: build/app/outputs/flutter-apk/app-release.apk }
+          - { target: web, os: ubuntu-latest, output: build/web }
+          - { target: windows, os: windows-latest, output: build/windows/x64/runner/Release }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'apk'
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash tool/prepare_platforms.sh
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: dart run powersync:setup_web
+        if: matrix.target == 'web'
+      - run: flutter build ${{ matrix.target }} --release $DEFINES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iyadati-${{ matrix.target }}
+          path: ${{ matrix.output }}
