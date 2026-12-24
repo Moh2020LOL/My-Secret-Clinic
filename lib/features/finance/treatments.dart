@@ -6,6 +6,7 @@ import '../../data/local/database.dart';
 import '../../domain/costing.dart';
 import 'common.dart';
 import 'lines_editor.dart';
+import 'payments.dart';
 
 /// سجل علاجات المريض داخل ملفه (للمدير والطبيب فقط).
 class TreatmentsSection extends StatelessWidget {
@@ -22,9 +23,8 @@ class TreatmentsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final userId = app.supabase.auth.currentUser?.id ?? '';
     return StreamBuilder<StaffMember?>(
-      stream: app.clinic.watchMe(userId),
+      stream: app.clinic.watchMe(app.userId),
       builder: (context, me) {
         if (me.data == null || me.data!.role == 'secretary') {
           return const SizedBox.shrink();
@@ -63,6 +63,14 @@ class TreatmentsSection extends StatelessWidget {
                       onPressed: () => app.finance.deleteTreatment(t.id),
                     ),
                   ),
+                PaymentsSection(
+                  clinic: clinic,
+                  patientId: patientId,
+                  charged: (snap.data ?? const <Treatment>[]).fold(
+                    0.0,
+                    (s, t) => s + t.price,
+                  ),
+                ),
               ],
             ),
           ),

@@ -2,11 +2,13 @@ import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 import asyncpg
 import httpx
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 
+from . import reminders
 from .channels import Telegram, WhatsApp
 from .config import Settings
 from .dispatcher import Dispatcher
@@ -18,10 +20,22 @@ async def _cleanup(pool):
     while True:
         try:
             await pool.execute("delete from bot_processed where created_at < now() - interval '3 days'")
-            await pool.execute("delete from bot_conversations where updated_at < now() - interval '30 days'")
+            # المحادثة التي فيها رقم موثّق تبقى سنة لإرسال التذكيرات.
+            await pool.execute("delete from bot_conversations where updated_at < now() - "
+                               "case when state ? 'phone' then interval '365 days' "
+                               "else interval '30 days' end")
         except Exception:
             log.exception("cleanup failed")
         await asyncio.sleep(24 * 3600)
+
+
+async def _remind(pool, settings, channels):
+    while True:
+        try:
+            await reminders.run_once(pool, settings, channels, datetime.now(settings.tz))
+        except Exception:
+            log.exception("reminders failed")
+        await asyncio.sleep(600)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -46,7 +60,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except Exception as e:
                 log.error("setWebhook failed: %s", type(e).__name__)
         cleaner = asyncio.create_task(_cleanup(pool))
+        reminder = asyncio.create_task(_remind(
+            pool, settings, {"telegram": app.state.telegram, "whatsapp": app.state.whatsapp}))
         yield
+        reminder.cancel()
         cleaner.cancel()
         await http.aclose()
         await pool.close()

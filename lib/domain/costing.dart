@@ -122,8 +122,28 @@ class ProcedureTotal {
   double get profit => revenue - cost;
 }
 
+/// المخزون = الجرد والمشتريات ناقص استهلاك العلاجات بعد بدء التتبع.
+/// null يعني أن المادة غير متتبعة.
+double? stockLevel(
+  List<(DateTime, bool isCount, double qty)> entries,
+  List<(DateTime, double qty)> usage,
+) {
+  if (entries.isEmpty) return null;
+  final events = [...entries, for (final (at, q) in usage) (at, false, -q)]
+    ..sort((a, b) => a.$1.compareTo(b.$1));
+  final start = entries
+      .map((e) => e.$1)
+      .reduce((a, b) => a.isBefore(b) ? a : b);
+  var level = 0.0;
+  for (final (at, isCount, q) in events) {
+    if (at.isBefore(start)) continue;
+    level = isCount ? q : level + q;
+  }
+  return level;
+}
+
 class Report {
-  Report(this.treatments, this.expenses) {
+  Report(this.treatments, this.expenses, {this.collected = 0}) {
     for (final t in treatments) {
       revenue += t.price;
       material += t.material;
@@ -140,6 +160,7 @@ class Report {
   }
   final List<TreatmentRow> treatments;
   final List<ExpenseRow> expenses;
+  final double collected; // المقبوض فعلاً في الفترة
   double revenue = 0, material = 0, power = 0, other = 0;
   final byProcedure = <String, ProcedureTotal>{};
   final byCategory = <String, double>{};
@@ -157,6 +178,7 @@ class Report {
 
   List<(String, double)> summary() => [
     ('الإيرادات', revenue),
+    ('المقبوض فعلاً', collected),
     ('تكلفة المواد', material),
     ('تكاليف الجلسات الأخرى', other),
     ('كهرباء الأجهزة (تقدير)', power),

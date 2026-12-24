@@ -98,12 +98,10 @@ class FileStore {
   }
 
   Future<void> sync() async {
+    // غير متصل (ومنه النمط المحلي): لا نلمس Supabase.
+    if (_running || !_db.currentStatus.connected) return;
     final client = Supabase.instance.client;
-    if (_running ||
-        !_db.currentStatus.connected ||
-        client.auth.currentSession == null) {
-      return;
-    }
+    if (client.auth.currentSession == null) return;
     _running = true;
     final storage = client.storage.from(_bucket);
     try {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart' show SyncStatus;
 
+import '../../core/config.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../finance/finance_screen.dart';
@@ -64,7 +65,11 @@ class _HomeShellState extends State<HomeShell> {
               (
                 'المالية',
                 Icons.payments,
-                FinanceScreen(clinic: clinic, admin: widget.me.role == 'admin'),
+                FinanceScreen(
+                  clinic: clinic,
+                  admin: widget.me.role == 'admin',
+                  doctorId: doctorId,
+                ),
               ),
             (
               'الإعدادات',
@@ -79,7 +84,7 @@ class _HomeShellState extends State<HomeShell> {
             appBar: AppBar(
               title: Text(entries[index].$1),
               actions: [
-                const _SyncBadge(),
+                if (AppConfig.isCloud) const _SyncBadge(),
                 if (doctors.length > 1)
                   DropdownButton<String>(
                     value: doctorId,

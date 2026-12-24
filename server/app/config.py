@@ -25,6 +25,9 @@ class Settings:
     whatsapp_verify_token: str = field(default_factory=lambda: _env("WHATSAPP_VERIFY_TOKEN"))
     whatsapp_graph_version: str = field(default_factory=lambda: _env("WHATSAPP_GRAPH_VERSION"))
 
+    whatsapp_reminder_template: str = field(default_factory=lambda: _env("WHATSAPP_REMINDER_TEMPLATE"))
+    whatsapp_reminder_lang: str = field(default_factory=lambda: _env("WHATSAPP_REMINDER_LANG", "ar"))
+
     gemini_key: str = field(default_factory=lambda: _env("GEMINI_API_KEY"))
     gemini_model: str = field(default_factory=lambda: _env("GEMINI_MODEL", "gemini-3.8-flash"))
 

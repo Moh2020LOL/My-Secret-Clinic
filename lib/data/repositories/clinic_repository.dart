@@ -21,6 +21,49 @@ class ClinicRepository {
   Stream<List<StaffMember>> watchDoctors() =>
       (db.select(db.staff)..where((t) => t.isDoctor.equals(1))).watch();
 
+  /// أول تشغيل في النمط المحلي.
+  Future<void> createLocalClinic(
+    String clinicName,
+    String fullName,
+    String userId,
+  ) => db.transaction(() async {
+    final clinicId = const Uuid().v4();
+    await db
+        .into(db.clinics)
+        .insert(
+          ClinicsCompanion(
+            id: Value(clinicId),
+            name: Value(clinicName),
+            countryCode: const Value('970'),
+            sessionMin: const Value(20),
+            bufferMin: const Value(0),
+            botMode: const Value('off'),
+            currency: const Value(r'$'),
+            kwhPrice: const Value(0),
+            reminders: const Value(0),
+          ),
+        );
+    await addLocalStaff(clinicId, fullName, userId, role: 'admin');
+  });
+
+  Future<void> addLocalStaff(
+    String clinicId,
+    String fullName,
+    String userId, {
+    String role = 'doctor',
+  }) => db
+      .into(db.staff)
+      .insert(
+        StaffCompanion(
+          id: Value(const Uuid().v4()),
+          clinicId: Value(clinicId),
+          userId: Value(userId),
+          fullName: Value(fullName),
+          role: Value(role),
+          isDoctor: const Value(1),
+        ),
+      );
+
   Future<void> updateClinic(String id, ClinicsCompanion changes) =>
       (db.update(db.clinics)..where((t) => t.id.equals(id))).write(changes);
 

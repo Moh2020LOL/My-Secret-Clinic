@@ -12,6 +12,7 @@ const powersyncSchema = Schema([
     Column.text('bot_mode'),
     Column.text('currency'),
     Column.real('kwh_price'),
+    Column.integer('reminders'),
     Column.text('created_at'),
   ]),
   Table('staff', [
@@ -104,6 +105,7 @@ const powersyncSchema = Schema([
     Column.text('unit'),
     Column.real('package_price'),
     Column.real('package_qty'),
+    Column.real('low_stock'),
     Column.integer('active'),
   ]),
   Table('devices', [
@@ -140,6 +142,21 @@ const powersyncSchema = Schema([
     Column.text('category'),
     Column.real('amount'),
     Column.text('note'),
+  ]),
+  Table('payments', [
+    Column.text('clinic_id'),
+    Column.text('patient_id'),
+    Column.text('day'),
+    Column.real('amount'),
+    Column.text('note'),
+    Column.text('created_at'),
+  ]),
+  Table('stock_entries', [
+    Column.text('clinic_id'),
+    Column.text('material_id'),
+    Column.text('kind'),
+    Column.real('qty'),
+    Column.text('created_at'),
   ]),
 
   // جداول محلية فقط (لا تُزامَن): الصور نفسها وطوابير الرفع/الحذف وأخطاء المزامنة.

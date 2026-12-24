@@ -7,14 +7,13 @@ import 'data/app_services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!AppConfig.isConfigured) {
-    runApp(const MissingConfigApp());
-    return;
+  // بدون مفاتيح: يعمل التطبيق على هذا الجهاز فقط، دون أي إعداد.
+  if (AppConfig.isCloud) {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabaseKey,
+    );
   }
-  await Supabase.initialize(
-    url: AppConfig.supabaseUrl,
-    publishableKey: AppConfig.supabaseKey,
-  );
   final services = await AppServices.open();
   runApp(IyadatiApp(services: services));
 }

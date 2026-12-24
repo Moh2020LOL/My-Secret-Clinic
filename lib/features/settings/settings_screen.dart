@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/format.dart';
 import '../../core/text_utils.dart';
+import '../../core/config.dart';
 import '../../data/app_services.dart';
+import '../../data/backup.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/clinic_repository.dart';
 import '../../domain/enums.dart';
@@ -151,6 +154,30 @@ class SettingsScreen extends StatelessWidget {
       messenger.showSnackBar(const SnackBar(content: Text('تمت الإضافة')));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('تعذرت الإضافة: $e')));
+    }
+  }
+
+  Future<void> _addDoctor(BuildContext context) async {
+    final app = AppScope.of(context);
+    var name = '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إضافة طبيب'),
+        content: TextField(
+          decoration: const InputDecoration(labelText: 'اسم الطبيب'),
+          onChanged: (v) => name = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('إضافة'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && name.trim().isNotEmpty) {
+      await app.clinic.addLocalStaff(clinic.id, name.trim(), const Uuid().v4());
     }
   }
 
@@ -345,71 +372,111 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
 
-        _title(context, 'الرد التلقائي'),
-        const ListTile(
-          dense: true,
-          title: Text(
-            'يعمل عند تشغيل سيرفر الرد (مجلد server). وضع AI يلطّف أسلوب البوت فقط.',
+        if (!AppConfig.isCloud) ...[
+          _title(context, 'النسخ الاحتياطي'),
+          const ListTile(
+            dense: true,
+            title: Text(
+              'البيانات على هذا الجهاز فقط. احفظ نسخة خارجه كل أسبوع على الأقل.',
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'off', label: Text('متوقف')),
-              ButtonSegment(value: 'rules', label: Text('بوت تقليدي')),
-              ButtonSegment(value: 'ai', label: Text('ذكاء اصطناعي')),
-            ],
-            selected: {clinic.botMode},
-            onSelectionChanged: _admin
+          if (_admin) ...[
+            ListTile(
+              leading: const Icon(Icons.backup),
+              title: const Text('حفظ نسخة احتياطية'),
+              subtitle: const Text('الملف غير مشفر: احفظه في مكان خاص'),
+              onTap: () => exportBackup(app.powersync),
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: const Text('استعادة نسخة'),
+              onTap: () => pickAndRestore(context, app.powersync),
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_add),
+              title: const Text('إضافة طبيب'),
+              onTap: () => _addDoctor(context),
+            ),
+          ],
+        ],
+        if (AppConfig.isCloud) ...[
+          _title(context, 'الرد التلقائي'),
+          const ListTile(
+            dense: true,
+            title: Text(
+              'يعمل عند تشغيل سيرفر الرد (مجلد server). وضع AI يلطّف أسلوب البوت فقط.',
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'off', label: Text('متوقف')),
+                ButtonSegment(value: 'rules', label: Text('بوت تقليدي')),
+                ButtonSegment(value: 'ai', label: Text('ذكاء اصطناعي')),
+              ],
+              selected: {clinic.botMode},
+              onSelectionChanged: _admin
+                  ? (v) => app.clinic.updateClinic(
+                      clinic.id,
+                      ClinicsCompanion(botMode: Value(v.first)),
+                    )
+                  : null,
+            ),
+          ),
+          SwitchListTile(
+            title: const Text('تذكير المرضى قبل الموعد بيوم'),
+            subtitle: const Text('لمن راسل البوت فقط'),
+            value: clinic.reminders == 1,
+            onChanged: _admin
                 ? (v) => app.clinic.updateClinic(
                     clinic.id,
-                    ClinicsCompanion(botMode: Value(v.first)),
+                    ClinicsCompanion(reminders: Value(v ? 1 : 0)),
                   )
                 : null,
           ),
-        ),
 
-        _title(context, 'الحساب'),
-        if (_admin)
+          _title(context, 'الحساب'),
+          if (_admin)
+            ListTile(
+              leading: const Icon(Icons.group_add),
+              title: const Text('إضافة موظف'),
+              onTap: () => _addStaff(context),
+            ),
           ListTile(
-            leading: const Icon(Icons.group_add),
-            title: const Text('إضافة موظف'),
-            onTap: () => _addStaff(context),
+            leading: const Icon(Icons.sync_problem),
+            title: const Text('تغييرات رفضها السيرفر'),
+            onTap: () async {
+              final rows = await app.powersync.getAll(
+                'SELECT * FROM sync_errors ORDER BY created_at DESC',
+              );
+              if (!context.mounted) return;
+              await showDialog<void>(
+                context: context,
+                builder: (_) => SimpleDialog(
+                  title: const Text('أخطاء المزامنة'),
+                  children: [
+                    if (rows.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('لا يوجد'),
+                      ),
+                    for (final r in rows)
+                      ListTile(
+                        title: Text('${r['table_name']}: ${r['message']}'),
+                        subtitle: Text('${r['payload']}'),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
-        ListTile(
-          leading: const Icon(Icons.sync_problem),
-          title: const Text('تغييرات رفضها السيرفر'),
-          onTap: () async {
-            final rows = await app.powersync.getAll(
-              'SELECT * FROM sync_errors ORDER BY created_at DESC',
-            );
-            if (!context.mounted) return;
-            await showDialog<void>(
-              context: context,
-              builder: (_) => SimpleDialog(
-                title: const Text('أخطاء المزامنة'),
-                children: [
-                  if (rows.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('لا يوجد'),
-                    ),
-                  for (final r in rows)
-                    ListTile(
-                      title: Text('${r['table_name']}: ${r['message']}'),
-                      subtitle: Text('${r['payload']}'),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text('تسجيل الخروج'),
-          onTap: () => _signOut(context),
-        ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('تسجيل الخروج'),
+            onTap: () => _signOut(context),
+          ),
+        ],
       ],
     );
   }

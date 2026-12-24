@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart' show SyncStatus;
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
+import '../../core/config.dart';
 import '../../data/app_services.dart';
+import '../../data/backup.dart';
 import '../../data/local/database.dart';
 import '../home/home_shell.dart';
 
@@ -12,6 +14,21 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    if (!AppConfig.isCloud) {
+      return StreamBuilder<StaffMember?>(
+        stream: app.clinic.watchMe(app.userId),
+        builder: (context, me) {
+          if (me.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return me.data == null
+              ? const CreateClinicScreen()
+              : HomeShell(me: me.data!);
+        },
+      );
+    }
     return StreamBuilder(
       stream: app.supabase.auth.onAuthStateChange,
       builder: (context, _) {
@@ -167,8 +184,17 @@ class _CreateClinicScreenState extends State<CreateClinicScreen> {
 
   Future<void> _create() async {
     if (_clinic.text.trim().isEmpty || _name.text.trim().isEmpty) return;
+    final app = AppScope.of(context);
+    if (!AppConfig.isCloud) {
+      await app.clinic.createLocalClinic(
+        _clinic.text.trim(),
+        _name.text.trim(),
+        app.userId,
+      );
+      return;
+    }
     try {
-      await AppScope.of(context).supabase.rpc(
+      await app.supabase.rpc(
         'create_clinic',
         params: {
           'p_clinic_name': _clinic.text.trim(),
@@ -200,10 +226,17 @@ class _CreateClinicScreenState extends State<CreateClinicScreen> {
         ),
         const SizedBox(height: 16),
         FilledButton(onPressed: _create, child: const Text('إنشاء')),
-        TextButton(
-          onPressed: () => AppScope.of(context).signOut(),
-          child: const Text('تسجيل الخروج'),
-        ),
+        if (AppConfig.isCloud)
+          TextButton(
+            onPressed: () => AppScope.of(context).signOut(),
+            child: const Text('تسجيل الخروج'),
+          )
+        else
+          TextButton(
+            onPressed: () =>
+                pickAndRestore(context, AppScope.of(context).powersync),
+            child: const Text('عندي نسخة احتياطية'),
+          ),
         if (_message != null) Text(_message!),
       ],
     ),

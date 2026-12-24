@@ -96,6 +96,16 @@ class WhatsApp:
                                      "type": "text", "text": {"body": out.text[:4000]}})
         r.raise_for_status()
 
+    async def send_template(self, chat_id: str, name: str, lang: str, params: list[str]):
+        r = await self.http.post(f"{self.graph}/{self.s.whatsapp_phone_id}/messages",
+                                 headers=self.auth, json={
+                                     "messaging_product": "whatsapp", "to": chat_id,
+                                     "type": "template", "template": {
+                                         "name": name, "language": {"code": lang},
+                                         "components": [{"type": "body", "parameters": [
+                                             {"type": "text", "text": p} for p in params]}]}})
+        r.raise_for_status()
+
     async def download(self, media_id: str) -> bytes:
         r = await self.http.get(f"{self.graph}/{media_id}", headers=self.auth)
         r.raise_for_status()

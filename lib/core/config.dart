@@ -4,6 +4,6 @@ class AppConfig {
   static const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   static const powersyncUrl = String.fromEnvironment('POWERSYNC_URL');
 
-  static bool get isConfigured =>
+  static bool get isCloud =>
       supabaseUrl != '' && supabaseKey != '' && powersyncUrl != '';
 }

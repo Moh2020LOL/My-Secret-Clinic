@@ -219,6 +219,9 @@ class MaterialsTab extends StatelessWidget {
     final qty = TextEditingController(
       text: m == null ? '' : trimNumber(m.packageQty),
     );
+    final low = TextEditingController(
+      text: m == null ? '' : trimNumber(m.lowStock),
+    );
     var unit = m?.unit ?? 'piece';
     var volume = 'مل';
     var active = (m?.active ?? 1) == 1;
@@ -248,6 +251,10 @@ class MaterialsTab extends StatelessWidget {
                 const SizedBox(height: 10),
                 NumberField(controller: price, label: 'سعر العبوة كاملة'),
                 NumberField(controller: qty, label: 'كم في العبوة؟'),
+                NumberField(
+                  controller: low,
+                  label: 'نبهني عندما يبقى (بوحدة الاستهلاك)',
+                ),
                 if (unit == 'ml')
                   DropdownButton<String>(
                     value: volume,
@@ -292,8 +299,58 @@ class MaterialsTab extends StatelessWidget {
       unit: unit,
       packagePrice: p,
       packageQty: unit == 'ml' ? q * volumeFactors[volume]! : q,
+      lowStock: parseNumber(low.text) ?? 0,
       active: active,
     );
+  }
+
+  Future<void> _stock(BuildContext context, MaterialItem m) async {
+    final finance = AppScope.of(context).finance;
+    final value = TextEditingController();
+    var isCount = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('مخزون ${m.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('اشتريت')),
+                  ButtonSegment(value: true, label: Text('جرد')),
+                ],
+                selected: {isCount},
+                onSelectionChanged: (v) => setState(() => isCount = v.first),
+              ),
+              const SizedBox(height: 12),
+              NumberField(
+                controller: value,
+                label: isCount
+                    ? 'الموجود الآن (${unitLabels[m.unit]})'
+                    : 'عدد العبوات',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final v = parseNumber(value.text);
+    if (ok == true && v != null) {
+      await finance.addStock(
+        clinic.id,
+        m.id,
+        isCount,
+        isCount ? v : v * m.packageQty,
+      );
+    }
   }
 
   Future<void> _device(BuildContext context, Device? d) async {
@@ -345,6 +402,28 @@ class MaterialsTab extends StatelessWidget {
     );
   }
 
+  Widget _materialTile(BuildContext context, MaterialItem m, double? left) {
+    final low = m.active == 1 && left != null && left <= m.lowStock;
+    final stock = left == null
+        ? 'المخزون غير متتبع'
+        : 'المتبقي ${trimNumber(double.parse(left.toStringAsFixed(2)))} ${unitLabels[m.unit]}';
+    return ListTile(
+      leading: low
+          ? const Icon(Icons.warning_amber, color: Colors.orange)
+          : null,
+      title: Text(m.name),
+      subtitle: Text(
+        'العبوة ${money(m.packagePrice, clinic.currency)} / ${trimNumber(m.packageQty)} ${unitLabels[m.unit]}\n$stock',
+      ),
+      trailing: IconButton(
+        tooltip: 'المخزون',
+        icon: const Icon(Icons.inventory_2),
+        onPressed: () => _stock(context, m),
+      ),
+      onTap: () => _material(context, m),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final finance = AppScope.of(context).finance;
@@ -364,20 +443,16 @@ class MaterialsTab extends StatelessWidget {
           title: const Text('مادة جديدة'),
           onTap: () => _material(context, null),
         ),
-        StreamBuilder<List<MaterialItem>>(
-          stream: finance.watchMaterials(),
-          builder: (context, snap) => Column(
-            children: [
-              for (final m in snap.data ?? const <MaterialItem>[])
-                ListTile(
-                  enabled: m.active == 1,
-                  title: Text(m.name),
-                  subtitle: Text(
-                    'العبوة ${money(m.packagePrice, clinic.currency)} / ${trimNumber(m.packageQty)} ${unitLabels[m.unit]}',
-                  ),
-                  onTap: () => _material(context, m),
-                ),
-            ],
+        StreamBuilder<Map<String, double>>(
+          stream: finance.watchStock(),
+          builder: (context, stockSnap) => StreamBuilder<List<MaterialItem>>(
+            stream: finance.watchMaterials(),
+            builder: (context, snap) => Column(
+              children: [
+                for (final m in snap.data ?? const <MaterialItem>[])
+                  _materialTile(context, m, stockSnap.data?[m.id]),
+              ],
+            ),
           ),
         ),
         const Divider(),

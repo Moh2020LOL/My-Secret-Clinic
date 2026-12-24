@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:powersync/powersync.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/config.dart';
+
 import 'file_store.dart';
 import 'local/connector.dart';
 import 'local/database.dart';
@@ -32,7 +34,13 @@ class AppServices {
   final AppointmentRepository appointments;
   final FinanceRepository finance;
 
+  /// للنمط السحابي فقط.
   SupabaseClient get supabase => Supabase.instance.client;
+
+  static const localUserId = 'local';
+
+  String get userId =>
+      AppConfig.isCloud ? supabase.auth.currentUser?.id ?? '' : localUserId;
 
   static Future<AppServices> open() async {
     final path = kIsWeb
@@ -41,7 +49,7 @@ class AppServices {
     final powersync = PowerSyncDatabase(schema: powersyncSchema, path: path);
     await powersync.initialize();
     final services = AppServices._(powersync, AppDatabase(powersync));
-    services._watchAuth();
+    if (AppConfig.isCloud) services._watchAuth();
     return services;
   }
 

@@ -27,6 +27,7 @@ class Clinics extends Table with IdTable {
   TextColumn get botMode => text()();
   TextColumn get currency => text()();
   RealColumn get kwhPrice => real()();
+  IntColumn get reminders => integer()();
 }
 
 @DataClassName('StaffMember')
@@ -110,6 +111,7 @@ class Materials extends Table with IdTable, ClinicTable {
   TextColumn get unit => text()();
   RealColumn get packagePrice => real()();
   RealColumn get packageQty => real()();
+  RealColumn get lowStock => real()();
   IntColumn get active => integer()();
 }
 
@@ -152,6 +154,23 @@ class Expenses extends Table with IdTable, ClinicTable {
   TextColumn get note => text().nullable()();
 }
 
+@DataClassName('Payment')
+class Payments extends Table with IdTable, ClinicTable {
+  TextColumn get patientId => text()();
+  TextColumn get day => text()();
+  RealColumn get amount => real()();
+  TextColumn get note => text().nullable()();
+  TextColumn get createdAt => text().nullable()();
+}
+
+@DataClassName('StockEntry')
+class StockEntries extends Table with IdTable, ClinicTable {
+  TextColumn get materialId => text()();
+  TextColumn get kind => text()();
+  RealColumn get qty => real()();
+  TextColumn get createdAt => text().nullable()();
+}
+
 @DriftDatabase(
   tables: [
     Clinics,
@@ -167,6 +186,8 @@ class Expenses extends Table with IdTable, ClinicTable {
     Procedures,
     Treatments,
     Expenses,
+    Payments,
+    StockEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {

@@ -39,4 +39,16 @@ void main() {
     );
     expect(Cost(decodeLines(encodeLines(const [l])), 1).total, 7);
   });
+
+  test('المخزون يبدأ من أول جرد ويتأثر بالشراء والاستهلاك', () {
+    DateTime d(int i) => DateTime.utc(2027, 1, i);
+    expect(stockLevel(const [], [(d(1), 5)]), null);
+    expect(
+      stockLevel(
+        [(d(2), true, 50), (d(4), false, 100)],
+        [(d(1), 5), (d(3), 0.5), (d(5), 1)],
+      ),
+      closeTo(148.5, 1e-9),
+    );
+  });
 }

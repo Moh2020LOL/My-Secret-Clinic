@@ -4,6 +4,12 @@ import 'package:uuid/uuid.dart';
 import '../../domain/costing.dart';
 import '../local/database.dart';
 
+class Debt {
+  const Debt(this.patientId, this.name, this.phone, this.due);
+  final String patientId, name, phone;
+  final double due;
+}
+
 class FinanceRepository {
   FinanceRepository(this.db);
   final AppDatabase db;
@@ -26,6 +32,109 @@ class FinanceRepository {
     db.expenses,
   )..orderBy([(t) => OrderingTerm.desc(t.day)])).watch();
 
+  Stream<List<Payment>> watchPayments(String patientId) =>
+      (db.select(db.payments)
+            ..where((t) => t.patientId.equals(patientId))
+            ..orderBy([(t) => OrderingTerm.desc(t.day)]))
+          .watch();
+
+  Future<void> addPayment(
+    String clinicId,
+    String patientId,
+    String day,
+    double amount,
+    String note,
+  ) => db
+      .into(db.payments)
+      .insert(
+        PaymentsCompanion(
+          id: Value(const Uuid().v4()),
+          clinicId: Value(clinicId),
+          patientId: Value(patientId),
+          day: Value(day),
+          amount: Value(amount),
+          note: Value(note),
+          createdAt: Value(DateTime.now().toUtc().toIso8601String()),
+        ),
+      );
+
+  Future<void> deletePayment(String id) =>
+      (db.delete(db.payments)..where((t) => t.id.equals(id))).go();
+
+  Stream<List<Debt>> watchDebts() => db
+      .customSelect(
+        'SELECT p.id, p.full_name, p.phone, t.total - COALESCE(y.total, 0) AS due '
+        'FROM patients p '
+        'JOIN (SELECT patient_id, SUM(price) AS total FROM treatments GROUP BY patient_id) t '
+        'ON t.patient_id = p.id '
+        'LEFT JOIN (SELECT patient_id, SUM(amount) AS total FROM payments GROUP BY patient_id) y '
+        'ON y.patient_id = p.id '
+        'WHERE t.total - COALESCE(y.total, 0) > 0.005 ORDER BY due DESC',
+        readsFrom: {db.patients, db.treatments, db.payments},
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final r in rows)
+            Debt(
+              r.read<String>('id'),
+              r.read<String>('full_name'),
+              r.read<String>('phone'),
+              r.read<double>('due'),
+            ),
+        ],
+      );
+
+  /// الكمية المتبقية للمواد المتتبعة فقط.
+  Stream<Map<String, double>> watchStock() => db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {db.materials, db.stockEntries, db.treatments},
+      )
+      .watch()
+      .asyncMap((_) async {
+        final entries = <String, List<(DateTime, bool, double)>>{};
+        for (final e in await db.select(db.stockEntries).get()) {
+          entries.putIfAbsent(e.materialId, () => []).add((
+            e.createdAt == null ? DateTime.now() : DateTime.parse(e.createdAt!),
+            e.kind == 'count',
+            e.qty,
+          ));
+        }
+        if (entries.isEmpty) return <String, double>{};
+        final usage = <String, List<(DateTime, double)>>{};
+        for (final t in await db.select(db.treatments).get()) {
+          if (t.createdAt == null) continue;
+          final at = DateTime.parse(t.createdAt!);
+          for (final l in decodeLines(t.items)) {
+            if (!l.isDevice)
+              usage.putIfAbsent(l.refId, () => []).add((at, l.qty));
+          }
+        }
+        return {
+          for (final e in entries.entries)
+            e.key: stockLevel(e.value, usage[e.key] ?? const [])!,
+        };
+      });
+
+  Future<void> addStock(
+    String clinicId,
+    String materialId,
+    bool isCount,
+    double qty,
+  ) => db
+      .into(db.stockEntries)
+      .insert(
+        StockEntriesCompanion(
+          id: Value(const Uuid().v4()),
+          clinicId: Value(clinicId),
+          materialId: Value(materialId),
+          kind: Value(isCount ? 'count' : 'add'),
+          qty: Value(qty),
+          createdAt: Value(DateTime.now().toUtc().toIso8601String()),
+        ),
+      );
+
   Future<void> saveMaterial(
     String clinicId, {
     String? id,
@@ -33,6 +142,7 @@ class FinanceRepository {
     required String unit,
     required double packagePrice,
     required double packageQty,
+    double lowStock = 0,
     bool active = true,
   }) async {
     final row = MaterialsCompanion(
@@ -42,6 +152,7 @@ class FinanceRepository {
       unit: Value(unit),
       packagePrice: Value(packagePrice),
       packageQty: Value(packageQty),
+      lowStock: Value(lowStock),
       active: Value(active ? 1 : 0),
     );
     if (id == null) {
@@ -232,10 +343,17 @@ class FinanceRepository {
               )
               ..orderBy([(t) => OrderingTerm(expression: t.day)]))
             .get();
+    final payments =
+        await (db.select(db.payments)..where(
+              (t) =>
+                  t.day.isBiggerOrEqualValue(from) &
+                  t.day.isSmallerOrEqualValue(to),
+            ))
+            .get();
     return Report(treatments, [
       for (final e in expenses)
         ExpenseRow(e.day, e.category, e.amount, e.note ?? ''),
-    ]);
+    ], collected: payments.fold(0.0, (s, p) => s + p.amount));
   }
 
   /// أمثلة قابلة للتعديل (أسعارها توضيحية).
@@ -258,6 +376,7 @@ class FinanceRepository {
               unit: Value(unit),
               packagePrice: Value(price),
               packageQty: Value(qty),
+              lowStock: const Value(0),
               active: const Value(1),
             ),
           );

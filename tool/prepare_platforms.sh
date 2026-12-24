@@ -20,3 +20,23 @@ sed -i.bak 's|<title>.*</title>|<title>My Secret Clinic</title>|' web/index.html
 sed -i.bak 's|"name": "[^"]*"|"name": "My Secret Clinic"|; s|"short_name": "[^"]*"|"short_name": "Clinic"|' web/manifest.json
 sed -i.bak 's|L"iyadati"|L"My Secret Clinic"|' windows/runner/main.cpp
 rm -f "$plist.bak" web/*.bak windows/runner/*.bak
+
+# مفتاح توقيع ثابت: بدونه لا يقبل أندرويد تحديث التطبيق، وحذفه يمسح البيانات.
+# وlint معطل في بناء الإصدار (ينهار داخل مكتبة image_picker).
+gradle=android/app/build.gradle.kts
+grep -q 'tool/debug.keystore' "$gradle" || cat >> "$gradle" <<'GRADLE'
+
+android {
+    lint {
+        checkReleaseBuilds = false
+    }
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("../tool/debug.keystore") // tool/debug.keystore
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+}
+GRADLE

@@ -43,3 +43,14 @@ bool matchesPatient(String query, String name, String phone) {
   final local = qd.startsWith('0') ? qd.substring(1) : qd;
   return digitsOnly(phone).contains(local) || phoneKey(phone).contains(local);
 }
+
+/// رقم بصيغة wa.me (دولي بدون +).
+String waNumber(String phone, String countryCode) {
+  final latin = toLatinDigits(phone).trim();
+  var digits = latin.replaceAll(RegExp(r'\D'), '');
+  if (latin.startsWith('+')) return digits;
+  if (digits.startsWith('00')) return digits.substring(2);
+  if (digits.startsWith('0')) return '$countryCode${digits.substring(1)}';
+  if (digits.startsWith(countryCode)) return digits;
+  return '$countryCode$digits';
+}

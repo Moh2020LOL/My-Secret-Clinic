@@ -7,9 +7,16 @@ import '../../domain/costing.dart';
 import 'catalog.dart';
 import 'common.dart';
 import 'export.dart';
+import 'payments.dart';
 
 class FinanceScreen extends StatelessWidget {
-  const FinanceScreen({super.key, required this.clinic, required this.admin});
+  const FinanceScreen({
+    super.key,
+    required this.clinic,
+    required this.admin,
+    required this.doctorId,
+  });
+  final String doctorId;
   final Clinic clinic;
   final bool admin; // التقرير والمصاريف لصاحب العيادة فقط
 
@@ -19,13 +26,17 @@ class FinanceScreen extends StatelessWidget {
       if (admin) ('التقرير', _ReportTab(clinic: clinic)),
       ('العلاجات', ProceduresTab(clinic: clinic)),
       ('المواد', MaterialsTab(clinic: clinic, admin: admin)),
+      ('الديون', DebtsTab(clinic: clinic, doctorId: doctorId)),
       if (admin) ('المصاريف', _ExpensesTab(clinic: clinic)),
     ];
     return DefaultTabController(
       length: tabs.length,
       child: Column(
         children: [
-          TabBar(tabs: [for (final t in tabs) Tab(text: t.$1)]),
+          TabBar(
+            isScrollable: true,
+            tabs: [for (final t in tabs) Tab(text: t.$1)],
+          ),
           Expanded(child: TabBarView(children: [for (final t in tabs) t.$2])),
         ],
       ),

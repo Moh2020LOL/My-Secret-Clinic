@@ -23,21 +23,3 @@ class IyadatiApp extends StatelessWidget {
   Widget build(BuildContext context) =>
       AppScope(services: services, child: _baseApp(const AuthGate()));
 }
-
-class MissingConfigApp extends StatelessWidget {
-  const MissingConfigApp({super.key});
-
-  @override
-  Widget build(BuildContext context) => _baseApp(
-    const Scaffold(
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'التطبيق غير مهيأ: مرّر مفاتيح Supabase و PowerSync (انظر README).',
-          ),
-        ),
-      ),
-    ),
-  );
-}

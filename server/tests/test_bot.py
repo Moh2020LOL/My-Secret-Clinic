@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from app import reminders
 from app.ai_bot import PHRASES
 from app.channels import Telegram
 from app.config import Settings
@@ -197,3 +198,31 @@ def test_webhooks_require_signatures():
                            headers={"x-hub-signature-256": sig}).status_code == 200
         q = "hub.mode=subscribe&hub.verify_token=vt&hub.challenge=42"
         assert client.get(f"/webhook/whatsapp?{q}").text == "42"
+
+
+@needs_db
+def test_reminder_sent_once_to_verified_phone():
+    async def run():
+        await setup("rules")
+        pool = await asyncpg.create_pool(DB, min_size=1, max_size=2)
+        try:
+            clinic = await pool.fetchval("update clinics set reminders=1 returning id")
+            doctor = await pool.fetchval("select id from staff limit 1")
+            patient = await pool.fetchval(
+                "insert into patients(clinic_id, full_name, phone, phone_key) "
+                "values ($1,'سعيد علي حسن','+970599000111','599000111') returning id", clinic)
+            await pool.execute(
+                "insert into appointments(clinic_id, doctor_id, patient_id, day, start_min, "
+                "duration_min) values ($1,$2,$3,'2027-01-05',600,20)", clinic, doctor, patient)
+            await pool.execute("insert into bot_conversations(channel, chat_id, state) values "
+                               "('telegram','5','{\"phone\":\"970599000111\"}')")
+            channel = Channel()
+            s = Settings(telegram_token="t")
+            args = (pool, s, {"telegram": channel})
+            assert await reminders.run_once(*args, datetime(2027, 1, 4, 8)) == 0
+            assert await reminders.run_once(*args, datetime(2027, 1, 4, 12)) == 1
+            assert await reminders.run_once(*args, datetime(2027, 1, 4, 13)) == 0
+            assert "10:00" in channel.sent[0].text
+        finally:
+            await pool.close()
+    asyncio.run(run())
