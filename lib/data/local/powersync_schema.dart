@@ -13,6 +13,7 @@ const powersyncSchema = Schema([
     Column.text('currency'),
     Column.real('kwh_price'),
     Column.integer('reminders'),
+    Column.text('rates'),
     Column.text('created_at'),
   ]),
   Table('staff', [

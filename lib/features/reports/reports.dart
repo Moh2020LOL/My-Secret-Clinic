@@ -1,16 +1,14 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/motion.dart';
-import '../../core/text_utils.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/report_repository.dart';
-import '../../domain/layouts.dart';
-import '../finance/export.dart';
 import 'layouts_screen.dart';
+import 'send_report.dart';
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page));
@@ -125,9 +123,26 @@ class ReportForm extends StatefulWidget {
 
 class _ReportFormState extends State<ReportForm> {
   late final _fields = [
-    for (final (_, value) in widget.content) TextEditingController(text: value),
+    for (final (_, value) in widget.content)
+      TextEditingController(text: value)..addListener(_changed),
   ];
   bool _saving = false;
+  late String? _id = widget.report?.id;
+  late final String _day = widget.report?.day ?? dayKey(DateTime.now());
+  List<String>? _saved; // النصوص كما حُفظت آخر مرة
+
+  List<String> get _values => [for (final c in _fields) c.text];
+
+  /// زر الإرسال يظهر فقط والمعروض مطابق للمحفوظ.
+  void _changed() {
+    if (_saved != null && !listEquals(_saved, _values)) {
+      setState(() => _saved = null);
+    }
+  }
+
+  List<(String, String)> _content(List<String> values) => [
+    for (var i = 0; i < values.length; i++) (widget.content[i].$1, values[i]),
+  ];
 
   @override
   void dispose() {
@@ -140,20 +155,28 @@ class _ReportFormState extends State<ReportForm> {
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
-    final navigator = Navigator.of(context);
-    await AppScope.of(context).reports.saveReport(
-      id: widget.report?.id,
-      clinicId: widget.clinic.id,
-      patientId: widget.patient.id,
-      doctorId: widget.doctorId,
-      day: dayKey(DateTime.now()),
-      title: widget.title,
-      content: [
-        for (var i = 0; i < _fields.length; i++)
-          (widget.content[i].$1, _fields[i].text),
-      ],
-    );
-    navigator.pop();
+    final values = _values;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final id = await AppScope.of(context).reports.saveReport(
+        id: _id,
+        clinicId: widget.clinic.id,
+        patientId: widget.patient.id,
+        doctorId: widget.doctorId,
+        day: _day,
+        title: widget.title,
+        content: _content(values),
+      );
+      if (!mounted) return;
+      setState(() {
+        _id = id;
+        // إن عُدّل النص أثناء الحفظ فلا يُعرض زر الإرسال.
+        _saved = listEquals(values, _values) ? values : null;
+      });
+      messenger.showSnackBar(SnackBar(content: Text('تم الحفظ'.tr)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -181,6 +204,27 @@ class _ReportFormState extends State<ReportForm> {
             icon: const Icon(Icons.save),
             label: Text('حفظ'.tr),
           ),
+          if (_saved case final saved?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Appear(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.send),
+                  label: Text('إرسال التشخيص'.tr),
+                  onPressed: () => showSendReport(
+                    context,
+                    clinic: widget.clinic,
+                    patient: widget.patient,
+                    draft: ReportDraft(
+                      doctorId: widget.doctorId,
+                      day: _day,
+                      title: widget.title,
+                      content: _content(saved),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     ),
@@ -198,49 +242,6 @@ class ReportsSection extends StatelessWidget {
   final Clinic clinic;
   final String doctorId;
   final Patient patient;
-
-  Future<void> _share(
-    BuildContext context,
-    PatientReport r, {
-    required bool pdf,
-  }) async {
-    final app = AppScope.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final doctors = await app.clinic.watchDoctors().first;
-      final doctor = doctors
-          .where((d) => d.id == r.doctorId)
-          .map((d) => d.fullName)
-          .firstOrNull;
-      final text = reportText(
-        clinic: clinic.name,
-        doctor: doctor ?? '',
-        patient: patient.fullName,
-        day: r.day,
-        title: r.title,
-        content: decodeContent(r.content),
-      );
-      if (pdf) {
-        await exportTextPdf(text, '${r.title} ${r.day}.pdf');
-      } else {
-        final opened = await launchUrl(
-          Uri.https(
-            'wa.me',
-            '/${waNumber(patient.phone, clinic.countryCode)}',
-            {'text': text},
-          ),
-          mode: LaunchMode.externalApplication,
-        );
-        if (!opened) {
-          messenger.showSnackBar(SnackBar(content: Text('تعذر فتح واتساب'.tr)));
-        }
-      }
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('تعذرت المشاركة: {0}'.trp([e]))),
-      );
-    }
-  }
 
   Future<void> _delete(BuildContext context, PatientReport r) async {
     final reports = AppScope.of(context).reports;
@@ -314,19 +315,29 @@ class ReportsSection extends StatelessWidget {
                         report: r,
                       ),
                     ),
-                    trailing: PopupMenuButton<String>(
-                      icon: const Icon(Icons.share),
-                      tooltip: 'مشاركة'.tr,
-                      onSelected: (v) => v == 'delete'
-                          ? _delete(context, r)
-                          : _share(context, r, pdf: v == 'pdf'),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(value: 'wa', child: Text('واتساب'.tr)),
-                        PopupMenuItem(
-                          value: 'pdf',
-                          child: Text('مشاركة PDF'.tr),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'إرسال التشخيص'.tr,
+                          icon: const Icon(Icons.send),
+                          onPressed: () => showSendReport(
+                            context,
+                            clinic: clinic,
+                            patient: patient,
+                            draft: ReportDraft(
+                              doctorId: r.doctorId,
+                              day: r.day,
+                              title: r.title,
+                              content: decodeContent(r.content),
+                            ),
+                          ),
                         ),
-                        PopupMenuItem(value: 'delete', child: Text('حذف'.tr)),
+                        IconButton(
+                          tooltip: 'حذف'.tr,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(context, r),
+                        ),
                       ],
                     ),
                   ),

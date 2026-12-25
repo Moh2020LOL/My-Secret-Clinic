@@ -1,3 +1,5 @@
+import '../../domain/packs.dart';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -355,6 +357,92 @@ class FinanceRepository {
         ExpenseRow(e.day, e.category, e.amount, e.note ?? ''),
     ], collected: payments.fold(0.0, (s, p) => s + p.amount));
   }
+
+  /// يضيف علاجات الاختصاص وموادها بأسعار صفر. الموجود بنفس الاسم لا يتكرر،
+  /// وما أخفاه المستخدم لا يعود. يعيد عدد العلاجات المضافة.
+  Future<int> addPack(String clinicId, String specialty) =>
+      db.transaction(() async {
+        final pack = specialtyPacks[specialty];
+        if (pack == null) return 0;
+        final materials = {
+          for (final m in await db.select(db.materials).get()) m.name: m,
+        };
+        final have = {
+          for (final p in await db.select(db.procedures).get()) p.name,
+        };
+        var added = 0;
+        for (final MapEntry(key: name, value: used) in pack.entries) {
+          if (have.contains(name)) continue;
+          final lines = <CostLine>[];
+          for (final MapEntry(key: material, value: qty) in used.entries) {
+            var row = materials[material];
+            if (row == null) {
+              final (unit, packageQty) = packMaterials[material]!;
+              final id = const Uuid().v4();
+              await saveMaterialRow(clinicId, id, material, unit, packageQty);
+              row = materials[material] = await (db.select(
+                db.materials,
+              )..where((t) => t.id.equals(id))).getSingle();
+            }
+            lines.add(
+              CostLine(
+                refId: row.id,
+                isDevice: false,
+                name: material,
+                qty: qty,
+                unitCost: materialUnitCost(row.packagePrice, row.packageQty),
+              ),
+            );
+          }
+          await saveProcedure(
+            clinicId,
+            name: name,
+            price: 0,
+            otherCost: 0,
+            lines: lines,
+          );
+          added++;
+        }
+        return added;
+      });
+
+  Future<void> saveMaterialRow(
+    String clinicId,
+    String id,
+    String name,
+    String unit,
+    double packageQty,
+  ) => db
+      .into(db.materials)
+      .insert(
+        MaterialsCompanion(
+          id: Value(id),
+          clinicId: Value(clinicId),
+          name: Value(name),
+          unit: Value(unit),
+          packagePrice: const Value(0),
+          packageQty: Value(packageQty),
+          lowStock: const Value(0),
+          active: const Value(1),
+        ),
+      );
+
+  /// أسعار العلاجات وعبوات المواد، بالعملة الأساسية.
+  Future<void> setPrices({
+    required Map<String, double> procedures,
+    required Map<String, double> materials,
+  }) => db.transaction(() async {
+    for (final e in procedures.entries) {
+      await (db.update(db.procedures)..where((t) => t.id.equals(e.key))).write(
+        ProceduresCompanion(price: Value(e.value)),
+      );
+    }
+    for (final e in materials.entries) {
+      await (db.update(db.materials)..where((t) => t.id.equals(e.key))).write(
+        MaterialsCompanion(packagePrice: Value(e.value)),
+      );
+    }
+  });
 
   /// أمثلة قابلة للتعديل (أسعارها توضيحية).
   Future<void> addExamples(String clinicId, double kwhPrice) async {

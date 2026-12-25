@@ -7,6 +7,8 @@ import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/finance_repository.dart';
 import '../patients/patient_details.dart';
+import '../../domain/currency.dart';
+import 'currency.dart';
 import 'common.dart';
 import 'export.dart';
 
@@ -26,6 +28,7 @@ class PaymentsSection extends StatelessWidget {
     final finance = AppScope.of(context).finance;
     final amount = TextEditingController(text: due > 0 ? trimNumber(due) : '');
     final note = TextEditingController();
+    final currency = ValueNotifier(clinic.currency);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -33,9 +36,17 @@ class PaymentsSection extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NumberField(
-              controller: amount,
-              label: 'المبلغ المقبوض ({0})'.trp([clinic.currency]),
+            CurrencyPicker(
+              clinic: clinic,
+              value: currency,
+              controllers: [amount],
+            ),
+            ValueListenableBuilder<String>(
+              valueListenable: currency,
+              builder: (context, c, _) => NumberField(
+                controller: amount,
+                label: 'المبلغ المقبوض ({0})'.trp([c]),
+              ),
             ),
             TextField(
               controller: note,
@@ -57,8 +68,8 @@ class PaymentsSection extends StatelessWidget {
         clinic.id,
         patientId,
         dayKey(DateTime.now()),
-        value,
-        note.text.trim(),
+        convert(value, from: rateOf(clinic, currency.value)),
+        currencyNote(clinic, value, currency.value, note.text.trim()),
       );
     }
   }

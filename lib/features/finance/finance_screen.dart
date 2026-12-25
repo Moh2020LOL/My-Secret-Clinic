@@ -7,6 +7,8 @@ import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../domain/costing.dart';
 import 'catalog.dart';
+import '../../domain/currency.dart';
+import 'currency.dart';
 import 'common.dart';
 import 'export.dart';
 import 'payments.dart';
@@ -54,6 +56,9 @@ class _ReportTab extends StatefulWidget {
 }
 
 class _ReportTabState extends State<_ReportTab> {
+  /// عملة العرض فقط؛ التصدير بالعملة الأساسية.
+  late final _view = ValueNotifier(widget.clinic.currency);
+
   late DateTime _from = DateTime(DateTime.now().year, DateTime.now().month);
   late DateTime _to = dateOnly(DateTime.now());
   Future<Report>? _report;
@@ -131,16 +136,25 @@ class _ReportTabState extends State<_ReportTab> {
             ),
             if (snap.hasError) Text('تعذر حساب التقرير: {0}'.trp([snap.error])),
             if (r != null) ...[
-              Card(
-                child: Column(
-                  children: [
-                    for (final (label, value) in r.summary())
-                      ListTile(
-                        dense: true,
-                        title: Text(label),
-                        trailing: Text(money(value, c)),
-                      ),
-                  ],
+              CurrencyPicker(clinic: widget.clinic, value: _view),
+              ValueListenableBuilder<String>(
+                valueListenable: _view,
+                builder: (context, view, _) => Card(
+                  child: Column(
+                    children: [
+                      for (final (label, value) in r.summary())
+                        ListTile(
+                          dense: true,
+                          title: Text(label),
+                          trailing: Text(
+                            money(
+                              convert(value, to: rateOf(widget.clinic, view)),
+                              view,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               for (final e in r.byProcedure.entries)
@@ -190,6 +204,7 @@ class _ExpensesTab extends StatelessWidget {
     final amount = TextEditingController();
     final note = TextEditingController();
     var category = 'electricity';
+    final currency = ValueNotifier(clinic.currency);
     var date = DateTime.now();
     final ok = await showDialog<bool>(
       context: context,
@@ -209,9 +224,17 @@ class _ExpensesTab extends StatelessWidget {
                 onChanged: (v) => category = v!,
               ),
               const SizedBox(height: 10),
-              NumberField(
-                controller: amount,
-                label: 'المبلغ ({0})'.trp([clinic.currency]),
+              CurrencyPicker(
+                clinic: clinic,
+                value: currency,
+                controllers: [amount],
+              ),
+              ValueListenableBuilder<String>(
+                valueListenable: currency,
+                builder: (context, c, _) => NumberField(
+                  controller: amount,
+                  label: 'المبلغ ({0})'.trp([c]),
+                ),
               ),
               TextField(
                 controller: note,
@@ -246,8 +269,8 @@ class _ExpensesTab extends StatelessWidget {
         clinic.id,
         dayKey(date),
         category,
-        value,
-        note.text.trim(),
+        convert(value, from: rateOf(clinic, currency.value)),
+        currencyNote(clinic, value, currency.value, note.text.trim()),
       );
     }
   }

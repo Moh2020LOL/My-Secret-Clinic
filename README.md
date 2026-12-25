@@ -1,108 +1,116 @@
 # My Secret Clinic
 
-## النماذج الطبية حسب الاختصاص
-- لكل طبيب: اختر اختصاصك من «النماذج والاختصاصات»، وعدّل النماذج أو احذفها أو أضف غيرها.
-- من ملف المريض (أو الرئيسية): «تقرير طبي جديد»، ثم شاركه عبر واتساب أو PDF. السكرتارية لا تراها.
-- النماذج عناوين حقول فقط، وليست إرشادات طبية.
-- في النمط السحابي: نفّذ `0005_reports.sql` وحدّث `sync-config.yaml`.
+An open-source clinic and appointment manager built with Flutter. It works offline on one device with no database setup, and can optionally sync several devices.
 
-## المظهر واللغات
-- حركات ناعمة (دخول متدرج، أرقام تعدّ، حلقة إنجاز اليوم)، وتتوقف إذا فعّلت «تقليل الحركة» في الجهاز.
-- تصميم Classic Medical: لوحة رئيسية، وثيم أبيض أو أسود أو حسب الجهاز (الإعدادات ← المظهر واللغة).
-- كل الترجمات في `assets/i18n/strings.csv`: العمود `key` هو النص العربي، وبعده عمود لكل لغة.
-- **لإضافة لغة:** أضف عموداً برمزها (مثل `he` أو `tr`)، واملأ `@name` و`@dir` (`rtl` أو `ltr`) ثم الترجمات. الخلية الفارغة تظهر بالعربية. أبقِ `{0}` و`{1}` كما هي.
-- رسائل المرضى (البوت والتذكيرات) تبقى بالعربية حالياً.
+[العربية](README.ar.md)
 
-## التشغيل السريع (بدون قاعدة بيانات)
-1. ارفع محتويات المجلد إلى مستودع GitHub **خاص** (فيه مفتاح توقيع التطبيق `tool/debug.keystore`).
-2. انتظر البناء في تبويب Actions، ثم من صفحة **Releases** نزّل `My-Secret-Clinic.apk` (أو ملف ويندوز).
-3. ثبّت الملف، واكتب اسم العيادة واسمك. انتهى.
+![Daily flow](docs/images/workflow.png)
 
-لا تضع أي متغيرات في GitHub. البيانات تبقى على الجهاز: **احفظ نسخة احتياطية** من الإعدادات،
-فحذف التطبيق يحذف البيانات. ما يلي من إعداد Supabase اختياري (عدة أجهزة + البوت)،
-ولا تنتقل بيانات النمط المحلي إليه تلقائياً.
+> The pictures on this page are **illustrations** of the interface, not screenshots, and use sample data.
 
-عيادة واحدة بعدة أطباء، Offline-First: Flutter + Drift + PowerSync + Supabase.
+## Features
 
-## الإعداد (كله من المتصفح)
-1. **Supabase**: أنشئ مشروعاً، ثم الصق `supabase/migrations/0001_init.sql` في SQL Editor ونفّذه مرة واحدة.
-2. في Supabase > Authentication: **عطّل التسجيل العام**، وأنشئ المستخدمين يدوياً (بريد + كلمة مرور).
-3. **PowerSync**: أنشئ instance، أنشئ في Supabase مستخدم قاعدة بيانات للتزامن حسب
-   [دليل PowerSync مع Supabase](https://docs.powersync.com/integrations/supabase/guide)
-   (الـ publication باسم `powersync` أنشأها الملف)، فعّل Supabase Auth، ثم الصق `supabase/powersync/sync-config.yaml`.
-4. **GitHub**: ارفع المشروع (تأكد أن مجلد `.github` المخفي انرفع)، ثم Settings > Secrets and variables > Actions > **Variables**:
-   `SUPABASE_URL` و `SUPABASE_PUBLISHABLE_KEY` و `POWERSYNC_URL`.
-   لا تضع مفتاح `service_role` هنا إطلاقاً.
-5. من تبويب Actions نزّل ملفات APK والويب وWindows.
-6. أول دخول: يظهر «إعداد العيادة»، وصاحبه يصبح المدير.
+- **Appointments:** multiple doctors, weekly working hours, day overrides, breaks between sessions, exceptional bookings.
+- **Patients:** medical history, allergies, medications, insurance, image attachments. Each doctor chooses which fields to show.
+- **Medical reports:** templates for 20 specialties that you can edit, hide or extend. Send a saved report by WhatsApp, as an image (with photos) or as a PDF.
+- **Finance:** ready treatment and material packs, profit report (PDF/CSV), payments, receipts, debts, stock and expenses.
+- **Currencies:** one base currency plus others at rates you enter.
+- **Messaging (optional):** WhatsApp reminders, WhatsApp Cloud API, Telegram bot, Gemini for friendlier bot wording.
+- **Interface:** light and dark themes, animations (off when the device asks to reduce motion), Arabic and English.
 
-## البنية
-| المسار | المحتوى |
+## How it works
+
+### Home
+![Home screen](docs/images/home.png)
+
+The home screen shows today's progress, quick actions, and the **Day pulse** bar: booked and free time within working hours.
+
+### First-time setup
+![Specialty, prices and currencies](docs/images/setup.png)
+
+1. Enter the clinic name and your name.
+2. Open **Settings → Templates and specialties** and turn on your specialty. Its treatments and materials are added with zero prices.
+3. Tap **Fill in prices** and type your amounts.
+4. Optional: add currencies under **Finance → Materials → Currencies**.
+
+Pack quantities are rough starting estimates. Review them before relying on cost or profit figures.
+
+### Diagnosis and sending
+![Report and sending](docs/images/diagnosis.png)
+
+1. Open a patient (or use **New medical report** on the home screen) and pick a template.
+2. Fill it in and tap **Save**.
+3. Tap **Send diagnosis** and choose text, image or PDF.
+
+Text opens the patient's WhatsApp chat. Images and PDFs go through the device share sheet, so you pick the recipient yourself: check the name before sending. Secretaries cannot see medical reports.
+
+> Template, specialty and treatment names, template fields, report headings and patient messages are currently **Arabic**, even when the interface is in English. Templates are only field headings, not medical guidance.
+
+## Download and run
+
+1. Push this repository to GitHub. Check that the hidden `.github` folder is included.
+2. GitHub Actions builds Android, Web and Windows.
+3. Open **Releases** and download `My-Secret-Clinic.apk` (Android) or `My-Secret-Clinic-Windows.zip`.
+4. Install, enter the clinic name and your name, and start.
+
+No variables or database are needed. Data stays on the device, so **save a backup regularly** (Settings → Backup). Uninstalling the app deletes the data.
+
+### Signing key warning
+
+`tool/debug.keystore` is a shared development key with a public password. Anyone who has this repository can sign an APK that Android accepts as an update to yours. Before distributing a public app, replace it with your own private key stored outside the repository.
+
+## Optional: sync several devices
+
+![Architecture](docs/images/architecture.png)
+
+Local data is **not** moved to the cloud automatically.
+
+1. Create a Supabase project and run the files in `supabase/migrations/` in order (`0001` to `0006`).
+2. In Supabase Authentication, disable public sign-up and create users manually.
+3. Create a PowerSync instance following the [Supabase guide](https://docs.powersync.com/integrations/supabase/guide) and paste `supabase/powersync/sync-config.yaml`.
+4. In GitHub → Settings → Secrets and variables → Actions → **Variables**, add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `POWERSYNC_URL`. Never add the `service_role` key.
+5. Run the build again.
+
+## Optional: messaging
+
+| Option | Where | Notes |
+|---|---|---|
+| Manual WhatsApp reminder | Appointment menu or the bell icon | No setup |
+| WhatsApp Cloud API | Bell icon → key icon | Needs a permanent token, phone number ID and an approved 3-variable template. Messages may be paid. Sending only |
+| In-app Telegram bot | Settings → Bot and integrations | Works while the app is open, on one device only |
+| Reply server | `server/` (Dockerfile) | Always-on HTTPS host, single instance. Set the variables from `.env.example`; never commit `.env` |
+
+Gemini only rephrases the bot's fixed sentences. Patient data is not sent to it. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) restrict services likely to be used by people under 18, so use the rule-based bot in paediatric clinics.
+
+API keys and tokens entered in the app are stored unencrypted on that device.
+
+## Add a language
+
+All interface text is in `assets/i18n/strings.csv`. The `key` column is the Arabic source text.
+
+1. Add a column named with the language code, for example `tr`.
+2. Fill in `@name` (the language's own name) and `@dir` (`ltr` or `rtl`).
+3. Translate the rows. Keep `{0}`, `{1}` unchanged. Empty cells fall back to Arabic.
+
+## Project layout
+
+| Path | Contents |
 |---|---|
-| `lib/domain` | محرك الجدولة (Dart بحت، له اختبارات) |
-| `lib/data` | Drift، PowerSync، الرفع، المستودعات، الصور |
-| `lib/features` | الشاشات |
-| `supabase` | المخطط والصلاحيات وإعداد المزامنة |
+| `lib/domain` | Scheduling, costing, templates and packs (pure Dart) |
+| `lib/data` | Local database, sync, repositories, bot |
+| `lib/features` | Screens |
+| `supabase` | Schema, permissions, sync rules |
+| `server` | Optional reply server |
+| `test` | Unit tests |
 
-## قرارات مهمة
-- الأوقات بتوقيت العيادة المحلي (تاريخ + دقائق)، فلا يزيحها التوقيت الصيفي.
-- رقم الجوال غير فريد؛ المطابقة بآخر 9 أرقام (`phone_key`).
-- العمر يُخزن كسنة ميلاد تقريبية.
-- الشكوى الأساسية مرتبطة بالموعد لا بالمريض.
-- تضارب حجزين أوفلاين: يُحفظ الثاني مع `needs_review`.
+## Current limitations
 
-## حدود النسخة الحالية
-- المرفقات صور فقط (لا PDF).
-- كل موظفي العيادة، ومنهم السكرتارية، يرون الملف الطبي كاملاً.
-- الويب يعمل أوفلاين ما دامت الصفحة مفتوحة؛ فتحها من جديد بلا إنترنت يحتاج Service Worker (لاحقاً).
-- بيانات الجهاز المحلية غير مشفرة: فعّل قفل الجهاز.
-- iOS لا يُبنى في CI (يحتاج حساب Apple Developer للتوقيع).
+- Attachments are images only.
+- In cloud mode, secretaries can still see the basic medical history in the patient file.
+- Local data is not encrypted: protect the device with a screen lock.
+- The web version needs a connection to be reopened.
+- iOS is not built by the workflow (Apple signing required).
 
-## سيرفر الرد التلقائي (`server/`)
-1. نفّذ `supabase/migrations/0002_bot.sql` في SQL Editor (بعد 0001).
-2. انشر مجلد `server` (فيه Dockerfile) على استضافة دائمة التشغيل برابط HTTPS، **بنسخة واحدة فقط**.
-3. ضع متغيرات `.env.example` في إعدادات الاستضافة. لا ترفع ملف `.env` إلى GitHub.
-4. **تيليجرام**: أنشئ بوتاً من @BotFather؛ السيرفر يسجل الـ webhook بنفسه من `PUBLIC_URL`.
-5. **واتساب**: من Meta for Developers فعّل WhatsApp Cloud API، واجعل Callback URL:
-   `https://<server>/webhook/whatsapp` مع `WHATSAPP_VERIFY_TOKEN`، واشترك في `messages`.
-6. من التطبيق: الإعدادات > الرد التلقائي: متوقف / بوت تقليدي / ذكاء اصطناعي.
+## Contributing
 
-### وضع الذكاء الاصطناعي
-Gemini للأسلوب فقط: يعيد صياغة جمل البوت الثابتة بلهجة ودودة، مع تأخير 3-6 ثوانٍ.
-البوت المبرمج هو من يدير الحجز، ولا تُرسل إلى Google أي رسالة أو بيانات من المريض. يكفي `GEMINI_API_KEY`.
-ملاحظة: [شروط Gemini API](https://ai.google.dev/gemini-api/terms) تمنع استعماله في خدمة يُرجح أن يصلها من هم دون 18،
-فلعيادات الأطفال اختر «بوت تقليدي».
-
-### ما يفعله البوت
-- لا يحجز خارج الدوام ولا في الاستراحة، ولا ينشئ مواعيد استثنائية.
-- يعرض ويلغي مواعيد رقم المحادثة فقط؛ وفي تيليجرام يقبل رقم المرسل المشارَك بالزر فقط.
-- حد 3 مواعيد قادمة لكل رقم.
-- حالة المحادثة تُحفظ في Supabase وتُحذف بعد 30 يوماً من الخمول.
-- رسالة وصلت أثناء توقف السيرفر المفاجئ قد تضيع ويعيد المريض إرسالها.
-
-## المالية
-- نفّذ `supabase/migrations/0003_finance.sql` وأعد لصق `sync-config.yaml`.
-- **المواد**: سعر العبوة وكم فيها (حبة، غرام، مل، سم). **الأجهزة**: القدرة بالواط ودقائق التشغيل.
-- **العلاجات (layout)**: سعر، تكاليف أخرى، ومواد مستهلكة. من ملف المريض: «روتيني» بضغطتين، أو «حالة خاصة».
-- **صافي الربح** = الإيرادات − المواد المستهلكة − تكاليف الجلسات − الكهرباء − المصاريف العامة.
-  إن سُجلت فاتورة كهرباء في الفترة لا يُطرح التقدير، ومشتريات المواد تظهر للعلم ولا تُطرح.
-- الإيراد هو سعر العلاج المسجل، لا المبلغ المقبوض فعلاً (الديون تُتابع في تبويب مستقل).
-- التقرير والمصاريف للمدير فقط. السكرتارية لا ترى المالية.
-
-## الديون والمخزون والوصولات والتذكير
-- نفّذ `supabase/migrations/0004_extras.sql` وأعد لصق `sync-config.yaml`.
-- **الدفعات** من ملف المريض مع وصل PDF، و«المالية > الديون». (للمدير والطبيب)
-- **المخزون**: اضغط أيقونة الصندوق (اشتريت / جرد). يُخصم الاستهلاك تلقائياً من العلاجات المسجلة بعد ذلك.
-- **تذكير يدوي**: من خيارات الموعد «تذكير واتساب» (بدون سيرفر).
-- **تذكير تلقائي**: فعّله من الإعدادات. يرسله السيرفر قبل يوم (10:00–20:00) فقط لمن راسل البوت.
-  واتساب يحتاج قالباً معتمداً (`WHATSAPP_REMINDER_TEMPLATE`) وقد يكون مدفوعاً.
-
-## تذكيرات واتساب (كل الأنظمة، بدون سيرفر)
-أيقونة الجرس ← «تذكيرات الغد». بدون ربط: يفتح واتساب برسالة جاهزة.
-مع الربط (أيقونة المفتاح، للمدير): إرسال من التطبيق عبر WhatsApp Cloud API.
-يلزم: Access Token دائم، Phone Number ID، إصدار Graph API، وقالب معتمد بثلاثة متغيرات (الاسم، اليوم، الساعة).
-إرسال فقط: لا تصل الردود ولا حالة التسليم. القيم تُدخل على كل جهاز.
-
-## البوت داخل التطبيق (اختياري)
-الإعدادات ← «البوت والربط»: توكن تيليجرام من @BotFather، ثم شغّل واحفظ. Gemini اختياري للأسلوب فقط.
-يعمل ما دام التطبيق مفتوحاً على جهاز واحد (يُبقي الشاشة مضاءة). حالة المحادثة تضيع عند إغلاق التطبيق.
+Issues and pull requests are welcome. Run `flutter analyze` and `flutter test` before opening one.

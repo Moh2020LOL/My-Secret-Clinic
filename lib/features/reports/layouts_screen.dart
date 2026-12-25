@@ -5,6 +5,7 @@ import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/report_repository.dart';
 import '../../domain/layouts.dart';
+import '../finance/packs.dart';
 
 /// الطبيب يشغّل اختصاصاته، ويعدّل النماذج أو يحذف أو يضيف.
 class LayoutsScreen extends StatelessWidget {
@@ -56,8 +57,17 @@ class LayoutsScreen extends StatelessWidget {
                       SwitchListTile(
                         title: Text(s),
                         value: chosen[s] ?? false,
-                        onChanged: (v) =>
-                            app.reports.setSpecialty(clinic.id, doctorId, s, v),
+                        onChanged: (v) async {
+                          await app.reports.setSpecialty(
+                            clinic.id,
+                            doctorId,
+                            s,
+                            v,
+                          );
+                          if (v && context.mounted) {
+                            await addSpecialtyPack(context, clinic, s);
+                          }
+                        },
                       ),
                       if (chosen[s] ?? false)
                         for (final l in layouts.where((l) => l.specialty == s))

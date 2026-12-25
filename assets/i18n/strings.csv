@@ -363,3 +363,22 @@ Graph API version (مثل v00.0),,Graph API version (like v00.0)
 الحقول (سطر لكل حقل),,Fields (one per line)
 صباح الخير، {0},,"Good morning, {0}"
 مساء الخير، {0},,"Good evening, {0}"
+العملات,,Currencies
+العملة الأساسية,,Base currency
+تغيير العملة الأساسية لا يحوّل المبالغ المسجلة سابقاً.,,Changing the base currency does not convert amounts already recorded.
+الوحدة منها كم تساوي بالأساسية؟,,One unit equals how much in base?
+عملة أخرى,,Other currency
+تعبئة الأسعار,,Fill in prices
+أسعار العلاجات,,Treatment prices
+سعر العبوة لكل مادة,,Package price per material
+أُضيف {0} علاج مع المواد,,Added {0} treatments with their materials
+اختر الاختصاص,,Choose the specialty
+حزم جاهزة حسب الاختصاص,,Ready packs by specialty
+واتساب (نص),,WhatsApp (text)
+إرسال كصورة,,Send as an image
+ويمكن إرفاق صور معها,,You can attach photos too
+لا توجد صور في ملف المريض,,No images in the patient file
+اختر صورة,,Choose an image
+صورة من ملف المريض,,Image from patient file
+صورة من الجهاز,,Image from device
+إرسال التشخيص,,Send diagnosis

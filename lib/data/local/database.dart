@@ -28,6 +28,7 @@ class Clinics extends Table with IdTable {
   TextColumn get currency => text()();
   RealColumn get kwhPrice => real()();
   IntColumn get reminders => integer()();
+  TextColumn get rates => text().nullable()();
 }
 
 @DataClassName('StaffMember')

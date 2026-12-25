@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../domain/costing.dart';
+import '../../domain/currency.dart';
+import 'currency.dart';
+import 'price_setup.dart';
+import 'packs.dart';
 import 'common.dart';
 import 'lines_editor.dart';
 
@@ -27,6 +31,20 @@ class ProceduresTab extends StatelessWidget {
       stream: finance.watchProcedures(),
       builder: (context, snap) => ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.medical_services),
+            title: Text('حزم جاهزة حسب الاختصاص'.tr),
+            onTap: () => pickSpecialtyPack(context, clinic),
+          ),
+          ListTile(
+            leading: const Icon(Icons.price_change),
+            title: Text('تعبئة الأسعار'.tr),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => PriceSetupScreen(clinic: clinic),
+              ),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.add),
             title: Text('علاج جديد'.tr),
@@ -177,20 +195,14 @@ class MaterialsTab extends StatelessWidget {
 
   Future<void> _pricing(BuildContext context) async {
     final repo = AppScope.of(context).clinic;
-    final currency = TextEditingController(text: clinic.currency);
     final kwh = TextEditingController(text: trimNumber(clinic.kwhPrice));
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('العملة وسعر الكهرباء'.tr),
+        title: Text('سعر الكيلوواط ساعة'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: currency,
-              decoration: InputDecoration(labelText: 'العملة'.tr),
-            ),
-            const SizedBox(height: 10),
             NumberField(controller: kwh, label: 'سعر الكيلوواط ساعة'.tr),
           ],
         ),
@@ -205,12 +217,7 @@ class MaterialsTab extends StatelessWidget {
     if (ok != true) return;
     await repo.updateClinic(
       clinic.id,
-      ClinicsCompanion(
-        currency: Value(
-          currency.text.trim().isEmpty ? r'$' : currency.text.trim(),
-        ),
-        kwhPrice: Value(parseNumber(kwh.text) ?? 0),
-      ),
+      ClinicsCompanion(kwhPrice: Value(parseNumber(kwh.text) ?? 0)),
     );
   }
 
@@ -441,10 +448,30 @@ class MaterialsTab extends StatelessWidget {
     final finance = AppScope.of(context).finance;
     return ListView(
       children: [
+        ListTile(
+          leading: const Icon(Icons.price_change),
+          title: Text('تعبئة الأسعار'.tr),
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => PriceSetupScreen(clinic: clinic)),
+          ),
+        ),
+        if (admin)
+          ListTile(
+            leading: const Icon(Icons.currency_exchange),
+            title: Text('العملات'.tr),
+            subtitle: Text(
+              {clinic.currency, ...decodeRates(clinic.rates).keys}.join(' • '),
+            ),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => CurrenciesScreen(clinic: clinic),
+              ),
+            ),
+          ),
         if (admin)
           ListTile(
             leading: const Icon(Icons.bolt),
-            title: Text('العملة وسعر الكهرباء'.tr),
+            title: Text('سعر الكيلوواط ساعة'.tr),
             subtitle: Text(
               '{0} • {1} لكل كيلوواط ساعة'.trp([
                 clinic.currency,

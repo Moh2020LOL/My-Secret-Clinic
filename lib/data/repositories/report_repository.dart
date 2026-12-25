@@ -109,7 +109,8 @@ class ReportRepository {
             ]))
           .watch();
 
-  Future<void> saveReport({
+  /// يعيد معرّف التقرير.
+  Future<String> saveReport({
     String? id,
     required String clinicId,
     required String patientId,
@@ -125,13 +126,14 @@ class ReportRepository {
       await (db.update(db.patientReports)..where((t) => t.id.equals(id))).write(
         PatientReportsCompanion(content: Value(json)),
       );
-      return;
+      return id;
     }
+    final newId = const Uuid().v4();
     await db
         .into(db.patientReports)
         .insert(
           PatientReportsCompanion.insert(
-            id: const Uuid().v4(),
+            id: newId,
             clinicId: clinicId,
             patientId: patientId,
             doctorId: doctorId,
@@ -141,6 +143,7 @@ class ReportRepository {
             createdAt: Value(DateTime.now().toUtc().toIso8601String()),
           ),
         );
+    return newId;
   }
 
   Future<void> deleteReport(String id) =>
