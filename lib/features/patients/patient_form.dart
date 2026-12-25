@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/text_utils.dart';
@@ -102,7 +104,7 @@ class _PatientFormState extends State<PatientForm> {
     final app = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.patient == null ? 'مريض جديد' : 'تعديل الملف'),
+        title: Text(widget.patient == null ? 'مريض جديد'.tr : 'تعديل الملف'.tr),
       ),
       body: StreamBuilder<Set<String>>(
         stream: app.clinic.watchDisabledFields(widget.doctorId),
@@ -117,60 +119,68 @@ class _PatientFormState extends State<PatientForm> {
                 children: [
                   _field(
                     'name',
-                    'الاسم الثلاثي *',
+                    'الاسم الثلاثي *'.tr,
                     validator: (v) =>
-                        isTripleName(v ?? '') ? null : 'أدخل الاسم الثلاثي',
+                        isTripleName(v ?? '') ? null : 'أدخل الاسم الثلاثي'.tr,
                   ),
                   _field(
                     'phone',
-                    'رقم الجوال *',
-                    validator: (v) =>
-                        digitsOnly(v ?? '').length >= 9 ? null : 'رقم غير صحيح',
+                    'رقم الجوال *'.tr,
+                    validator: (v) => digitsOnly(v ?? '').length >= 9
+                        ? null
+                        : 'رقم غير صحيح'.tr,
                   ),
                   if (on('gender'))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: DropdownButtonFormField<String>(
                         initialValue: _gender,
-                        decoration: const InputDecoration(labelText: 'الجنس'),
-                        items: const [
-                          DropdownMenuItem(value: 'male', child: Text('ذكر')),
+                        decoration: InputDecoration(labelText: 'الجنس'.tr),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'male',
+                            child: Text('ذكر'.tr),
+                          ),
                           DropdownMenuItem(
                             value: 'female',
-                            child: Text('أنثى'),
+                            child: Text('أنثى'.tr),
                           ),
                         ],
                         onChanged: (v) => _gender = v,
                       ),
                     ),
-                  if (on('national_id')) _field('national_id', 'رقم الهوية'),
+                  if (on('national_id')) _field('national_id', 'رقم الهوية'.tr),
                   if (on('age'))
                     _field(
                       'age',
-                      'العمر',
+                      'العمر'.tr,
                       validator: (v) {
                         final t = toLatinDigits(v ?? '').trim();
                         if (t.isEmpty) return null;
                         final n = int.tryParse(t);
                         return n != null && n >= 0 && n <= 130
                             ? null
-                            : 'عمر غير صحيح';
+                            : 'عمر غير صحيح'.tr;
                       },
                     ),
                   if (on('allergies'))
-                    _field('allergies', 'الحساسية', lines: 2),
+                    _field('allergies', 'الحساسية'.tr, lines: 2),
                   if (on('chronic_diseases'))
-                    _field('chronic_diseases', 'الأمراض المزمنة', lines: 2),
+                    _field('chronic_diseases', 'الأمراض المزمنة'.tr, lines: 2),
                   if (on('current_medications'))
-                    _field('current_medications', 'الأدوية الحالية', lines: 2),
+                    _field(
+                      'current_medications',
+                      'الأدوية الحالية'.tr,
+                      lines: 2,
+                    ),
                   if (on('family_history'))
                     _field(
                       'family_history',
-                      'التاريخ المرضي للعائلة',
+                      'التاريخ المرضي للعائلة'.tr,
                       lines: 2,
                     ),
-                  if (on('insurance')) _field('insurance', 'شركة التأمين'),
-                  FilledButton(onPressed: _save, child: const Text('حفظ')),
+                  if (on('insurance')) _field('insurance', 'شركة التأمين'.tr),
+                  FilledButton(onPressed: _save, child: Text('حفظ'.tr)),
                 ],
               ),
             ),

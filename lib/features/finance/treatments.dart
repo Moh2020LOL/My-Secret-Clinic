@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -35,10 +37,10 @@ class TreatmentsSection extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  title: const Text('العلاجات'),
+                  title: Text('العلاجات'.tr),
                   trailing: FilledButton.icon(
                     icon: const Icon(Icons.add),
-                    label: const Text('تسجيل علاج'),
+                    label: Text('تسجيل علاج'.tr),
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(
                         builder: (_) => TreatmentScreen(
@@ -55,10 +57,10 @@ class TreatmentsSection extends StatelessWidget {
                     dense: true,
                     title: Text(t.name),
                     subtitle: Text(
-                      '${t.day} • ${money(t.price, clinic.currency)}${t.mode == 'special' ? ' • حالة خاصة' : ''}',
+                      '${t.day} • ${money(t.price, clinic.currency)}${t.mode == 'special' ? ' • حالة خاصة'.tr : ''}',
                     ),
                     trailing: IconButton(
-                      tooltip: 'حذف',
+                      tooltip: 'حذف'.tr,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => app.finance.deleteTreatment(t.id),
                     ),
@@ -147,7 +149,7 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
     final price = parseNumber(_price.text) ?? 0;
     final c = widget.clinic.currency;
     return Scaffold(
-      appBar: AppBar(title: const Text('تسجيل علاج')),
+      appBar: AppBar(title: Text('تسجيل علاج'.tr)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -158,9 +160,7 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
               runSpacing: 8,
               children: [
                 if (snap.data?.isEmpty ?? false)
-                  const Text(
-                    'لا توجد علاجات بعد. أضفها من «المالية > العلاجات».',
-                  ),
+                  Text('لا توجد علاجات بعد. أضفها من «المالية > العلاجات».'.tr),
                 for (final p in snap.data ?? const <ProcedureLayout>[])
                   ChoiceChip(
                     label: Text(p.name),
@@ -173,9 +173,9 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
           if (_procedure != null) ...[
             const SizedBox(height: 16),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('روتيني')),
-                ButtonSegment(value: true, label: Text('حالة خاصة')),
+              segments: [
+                ButtonSegment(value: false, label: Text('روتيني'.tr)),
+                ButtonSegment(value: true, label: Text('حالة خاصة'.tr)),
               ],
               selected: {_special},
               onSelectionChanged: (v) {
@@ -188,12 +188,12 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
             if (_special) ...[
               NumberField(
                 controller: _price,
-                label: 'السعر ($c)',
+                label: 'السعر ({0})'.trp([c]),
                 onChanged: (_) => setState(() {}),
               ),
               NumberField(
                 controller: _other,
-                label: 'تكاليف أخرى للجلسة ($c)',
+                label: 'تكاليف أخرى للجلسة ({0})'.trp([c]),
                 onChanged: (_) => setState(() {}),
               ),
               LinesEditor(
@@ -205,16 +205,19 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
             ],
             Card(
               child: ListTile(
-                title: Text('السعر: ${money(price, c)}'),
+                title: Text('السعر: {0}'.trp([money(price, c)])),
                 subtitle: Text(
-                  'التكلفة: ${money(cost.total, c)} • الربح: ${money(price - cost.total, c)}',
+                  'التكلفة: {0} • الربح: {1}'.trp([
+                    money(cost.total, c),
+                    money(price - cost.total, c),
+                  ]),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: const Text('حفظ'),
+              child: Text('حفظ'.tr),
             ),
           ],
         ],

@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -27,24 +29,24 @@ class PaymentsSection extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('دفعة جديدة'),
+        title: Text('دفعة جديدة'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             NumberField(
               controller: amount,
-              label: 'المبلغ المقبوض (${clinic.currency})',
+              label: 'المبلغ المقبوض ({0})'.trp([clinic.currency]),
             ),
             TextField(
               controller: note,
-              decoration: const InputDecoration(labelText: 'ملاحظة'),
+              decoration: InputDecoration(labelText: 'ملاحظة'.tr),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -78,7 +80,9 @@ class PaymentsSection extends StatelessWidget {
         paid: paid,
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('تعذر إنشاء الوصل: $e')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('تعذر إنشاء الوصل: {0}'.trp([e]))),
+      );
     }
   }
 
@@ -98,15 +102,18 @@ class PaymentsSection extends StatelessWidget {
             ListTile(
               title: Text(
                 due < -0.005
-                    ? 'رصيد للمريض: ${money(-due, c)}'
-                    : 'الباقي عليه: ${money(due.abs(), c)}',
+                    ? 'رصيد للمريض: {0}'.trp([money(-due, c)])
+                    : 'الباقي عليه: {0}'.trp([money(due.abs(), c)]),
               ),
               subtitle: Text(
-                'المطلوب ${money(charged, c)} • المدفوع ${money(paid, c)}',
+                'المطلوب {0} • المدفوع {1}'.trp([
+                  money(charged, c),
+                  money(paid, c),
+                ]),
               ),
               trailing: OutlinedButton.icon(
                 icon: const Icon(Icons.payments),
-                label: const Text('دفعة'),
+                label: Text('دفعة'.tr),
                 onPressed: () => _add(context, due),
               ),
             ),
@@ -119,12 +126,12 @@ class PaymentsSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: 'وصل',
+                      tooltip: 'وصل'.tr,
                       icon: const Icon(Icons.receipt_long),
                       onPressed: () => _receipt(context, p, paid),
                     ),
                     IconButton(
-                      tooltip: 'حذف',
+                      tooltip: 'حذف'.tr,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => finance.deletePayment(p.id),
                     ),
@@ -153,7 +160,9 @@ class DebtsTab extends StatelessWidget {
         return ListView(
           children: [
             ListTile(
-              title: Text('مجموع الديون: ${money(total, clinic.currency)}'),
+              title: Text(
+                'مجموع الديون: {0}'.trp([money(total, clinic.currency)]),
+              ),
             ),
             for (final d in debts)
               ListTile(

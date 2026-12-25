@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,12 +27,12 @@ class PatientDetails extends StatelessWidget {
     final category = await showDialog<FileCategory>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('نوع الصورة'),
+        title: Text('نوع الصورة'.tr),
         children: [
           for (final c in FileCategory.values)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, c),
-              child: Text(c.label),
+              child: Text(c.label.tr),
             ),
         ],
       ),
@@ -68,32 +70,38 @@ class PatientDetails extends StatelessWidget {
           builder: (context, offSnap) {
             final off = offSnap.data ?? const <String>{};
             final rows = <(String, String, String?)>[
-              ('phone', 'الجوال', p.phone),
+              ('phone', 'الجوال'.tr, p.phone),
               (
                 'gender',
-                'الجنس',
-                p.gender == null ? null : (p.gender == 'male' ? 'ذكر' : 'أنثى'),
+                'الجنس'.tr,
+                p.gender == null
+                    ? null
+                    : (p.gender == 'male' ? 'ذكر'.tr : 'أنثى'.tr),
               ),
-              ('national_id', 'رقم الهوية', p.nationalId),
+              ('national_id', 'رقم الهوية'.tr, p.nationalId),
               (
                 'age',
-                'العمر',
+                'العمر'.tr,
                 p.birthYear == null
                     ? null
                     : '${DateTime.now().year - p.birthYear!}',
               ),
-              ('allergies', 'الحساسية', p.allergies),
-              ('chronic_diseases', 'الأمراض المزمنة', p.chronicDiseases),
-              ('current_medications', 'الأدوية الحالية', p.currentMedications),
-              ('family_history', 'تاريخ العائلة', p.familyHistory),
-              ('insurance', 'التأمين', p.insuranceCompany),
+              ('allergies', 'الحساسية'.tr, p.allergies),
+              ('chronic_diseases', 'الأمراض المزمنة'.tr, p.chronicDiseases),
+              (
+                'current_medications',
+                'الأدوية الحالية'.tr,
+                p.currentMedications,
+              ),
+              ('family_history', 'تاريخ العائلة'.tr, p.familyHistory),
+              ('insurance', 'التأمين'.tr, p.insuranceCompany),
             ];
             return Scaffold(
               appBar: AppBar(
                 title: Text(p.fullName),
                 actions: [
                   IconButton(
-                    tooltip: 'تعديل',
+                    tooltip: 'تعديل'.tr,
                     icon: const Icon(Icons.edit),
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(
@@ -112,7 +120,7 @@ class PatientDetails extends StatelessWidget {
                   : FloatingActionButton.extended(
                       onPressed: () => _addImages(context),
                       icon: const Icon(Icons.add_photo_alternate),
-                      label: const Text('إضافة صور'),
+                      label: Text('إضافة صور'.tr),
                     ),
               body: ListView(
                 padding: const EdgeInsets.all(16),
@@ -194,11 +202,11 @@ class _ThumbState extends State<_Thumb> {
                     app.files.delete(widget.file.id, widget.file.storagePath);
                     Navigator.pop(context);
                   },
-                  child: const Text('حذف نهائي'),
+                  child: Text('حذف نهائي'.tr),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('إغلاق'),
+                  child: Text('إغلاق'.tr),
                 ),
               ],
             ),
@@ -215,7 +223,8 @@ class _ThumbState extends State<_Thumb> {
           (c) => c.db == widget.file.category,
           orElse: () => FileCategory.exam,
         )
-        .label;
+        .label
+        .tr;
     return FutureBuilder<Uint8List?>(
       future: _bytes,
       builder: (context, snap) {

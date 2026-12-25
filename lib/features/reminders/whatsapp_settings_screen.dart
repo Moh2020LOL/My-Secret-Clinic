@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../data/whatsapp_api.dart';
@@ -47,21 +49,22 @@ class _State extends State<WhatsAppSettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.warning_amber, color: Colors.orange),
-        title: const Text('تحذير قبل ربط الرقم'),
-        content: const Text(
+        title: Text('تحذير قبل ربط الرقم'.tr),
+        content: Text(
           'قد يتوقف رقمك عن العمل في تطبيق واتساب العادي عند تسجيله في الـ API، '
-          'فاستعمل رقماً مخصصاً.\n\n'
-          'وقد تقيّد Meta الرقم أو تحظره إذا أرسلت رسائل لمن لم يوافق '
-          'أو كثرت البلاغات. الرسائل مدفوعة.',
+                  'فاستعمل رقماً مخصصاً.\n\n'
+                  'وقد تقيّد Meta الرقم أو تحظره إذا أرسلت رسائل لمن لم يوافق '
+                  'أو كثرت البلاغات. الرسائل مدفوعة.'
+              .tr,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: Text('إلغاء'.tr),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('فهمت، احفظ'),
+            child: Text('فهمت، احفظ'.tr),
           ),
         ],
       ),
@@ -91,30 +94,28 @@ class _State extends State<WhatsAppSettingsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('ربط واتساب API')),
+    appBar: AppBar(title: Text('ربط واتساب API'.tr)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
+        Text(
           'انسخ القيم من Meta for Developers. القالب المعتمد فيه 3 متغيرات: '
-          'الاسم، اليوم، الساعة. تُحفظ على هذا الجهاز فقط وبدون تشفير.',
+                  'الاسم، اليوم، الساعة. تُحفظ على هذا الجهاز فقط وبدون تشفير.'
+              .tr,
         ),
         SwitchListTile(
-          title: const Text('الإرسال عبر الـ API'),
-          subtitle: const Text('عند الإطفاء يفتح واتساب برسالة جاهزة'),
+          title: Text('الإرسال عبر الـ API'.tr),
+          subtitle: Text('عند الإطفاء يفتح واتساب برسالة جاهزة'.tr),
           value: _on,
           onChanged: (v) => setState(() => _on = v),
         ),
         const SizedBox(height: 16),
         _field(_token, 'Access Token', secret: true),
         _field(_phoneId, 'Phone Number ID'),
-        _field(_version, 'Graph API version (مثل v00.0)'),
-        _field(_template, 'اسم القالب'),
-        _field(_language, 'لغة القالب'),
-        FilledButton(
-          onPressed: _ready ? _save : null,
-          child: const Text('حفظ'),
-        ),
+        _field(_version, 'Graph API version (مثل v00.0)'.tr),
+        _field(_template, 'اسم القالب'.tr),
+        _field(_language, 'لغة القالب'.tr),
+        FilledButton(onPressed: _ready ? _save : null, child: Text('حفظ'.tr)),
       ],
     ),
   );

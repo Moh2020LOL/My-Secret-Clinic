@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -80,7 +82,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           }),
           mode: LaunchMode.externalApplication,
         );
-        if (!opened) return 'تعذر فتح واتساب';
+        if (!opened) return 'تعذر فتح واتساب'.tr;
       }
       await _markSent(v.appointment);
       return null;
@@ -104,7 +106,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          error == null ? 'أُرسل $done' : 'أُرسل $done ثم توقف: $error',
+          error == null
+              ? 'أُرسل {0}'.trp([done])
+              : 'أُرسل {0} ثم توقف: {1}'.trp([done, error]),
         ),
       ),
     );
@@ -116,11 +120,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
         .watchRange(_tomorrow, _tomorrow);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تذكيرات الغد'),
+        title: Text('تذكيرات الغد'.tr),
         actions: [
           if (widget.admin)
             IconButton(
-              tooltip: 'ربط واتساب API',
+              tooltip: 'ربط واتساب API'.tr,
               icon: const Icon(Icons.key),
               onPressed: () async {
                 await Navigator.of(context).push<void>(
@@ -151,28 +155,28 @@ class _RemindersScreenState extends State<RemindersScreen> {
               ListTile(
                 title: Text(
                   _api.isComplete
-                      ? 'الإرسال عبر WhatsApp API'
-                      : 'الإرسال يدوي: يفتح واتساب وتضغط إرسال',
+                      ? 'الإرسال عبر WhatsApp API'.tr
+                      : 'الإرسال يدوي: يفتح واتساب وتضغط إرسال'.tr,
                 ),
-                subtitle: Text('${list.length} موعد غداً'),
+                subtitle: Text('{0} موعد غداً'.trp([list.length])),
               ),
               if (_api.isComplete && pending.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: FilledButton.icon(
                     icon: const Icon(Icons.send),
-                    label: Text('إرسال للكل (${pending.length})'),
+                    label: Text('إرسال للكل ({0})'.trp([pending.length])),
                     onPressed: _sending ? null : () => _send(pending),
                   ),
                 ),
               for (final v in list)
                 ListTile(
                   title: Text(v.patient.fullName),
-                  subtitle: Text(formatMinutes(v.appointment.startMin)),
+                  subtitle: Text(uiTime(v.appointment.startMin)),
                   trailing: _sent.contains(_key(v.appointment))
                       ? const Icon(Icons.check, color: Colors.green)
                       : IconButton(
-                          tooltip: 'إرسال',
+                          tooltip: 'إرسال'.tr,
                           icon: const Icon(Icons.send),
                           onPressed: _sending ? null : () => _send([v]),
                         ),

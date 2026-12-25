@@ -1,3 +1,5 @@
+import '../core/i18n.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -45,7 +47,7 @@ class FileStore {
     required Uint8List original,
   }) async {
     final bytes = await compute(_compress, original);
-    if (bytes == null) throw const FormatException('صيغة الصورة غير مدعومة');
+    if (bytes == null) throw FormatException('صيغة الصورة غير مدعومة'.tr);
     final id = const Uuid().v4();
     final path = '$clinicId/$patientId/$id.jpg';
     await _db.writeTransaction((tx) async {

@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,7 +55,7 @@ class _BotScreenState extends State<BotScreen> {
     await p.setBool('tg_reminders', _reminders);
     await p.setBool('gemini_on', _gemini);
     await bot.reload();
-    messenger.showSnackBar(const SnackBar(content: Text('تم الحفظ')));
+    messenger.showSnackBar(SnackBar(content: Text('تم الحفظ'.tr)));
   }
 
   Widget _field(TextEditingController c, String label, {bool secret = false}) =>
@@ -69,57 +71,59 @@ class _BotScreenState extends State<BotScreen> {
     final bot = AppScope.of(context).bot;
     final title = Theme.of(context).textTheme.titleLarge;
     return Scaffold(
-      appBar: AppBar(title: const Text('البوت والربط (اختياري)')),
+      appBar: AppBar(title: Text('البوت والربط (اختياري)'.tr)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('بوت تيليجرام', style: title),
+          Text('بوت تيليجرام'.tr, style: title),
           SwitchListTile(
-            title: const Text('تشغيل البوت على هذا الجهاز'),
+            title: Text('تشغيل البوت على هذا الجهاز'.tr),
             subtitle: ListenableBuilder(
               listenable: bot,
-              builder: (_, _) => Text('الحالة: ${bot.status}'),
+              builder: (_, _) => Text('الحالة: {0}'.trp([bot.status])),
             ),
             value: _telegram,
             onChanged: (v) => setState(() => _telegram = v),
           ),
-          _field(_token, 'توكن البوت من @BotFather', secret: true),
+          _field(_token, 'توكن البوت من @BotFather'.tr, secret: true),
           SwitchListTile(
-            title: const Text('تذكير المرضى قبل الموعد بيوم'),
+            title: Text('تذكير المرضى قبل الموعد بيوم'.tr),
             value: _reminders,
             onChanged: (v) => setState(() => _reminders = v),
           ),
-          const Text(
-            'يرد ما دام التطبيق مفتوحاً والجهاز متصلاً. شغّله على جهاز واحد فقط.',
+          Text(
+            'يرد ما دام التطبيق مفتوحاً والجهاز متصلاً. شغّله على جهاز واحد فقط.'
+                .tr,
           ),
           const Divider(height: 32),
           Text('Gemini', style: title),
           SwitchListTile(
-            title: const Text('أسلوب ألطف لردود البوت'),
+            title: Text('أسلوب ألطف لردود البوت'.tr),
             value: _gemini,
             onChanged: (v) => setState(() => _gemini = v),
           ),
           _field(_key, 'Gemini API Key', secret: true),
-          _field(_model, 'اسم النموذج'),
+          _field(_model, 'اسم النموذج'.tr),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'لا تُرسل إليه بيانات المرضى. شروط Gemini تمنع استعماله في خدمة '
-            'يُرجح أن يصلها من هم دون 18 عاماً.',
+                    'يُرجح أن يصلها من هم دون 18 عاماً.'
+                .tr,
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _ready ? _save : null,
-            child: const Text('حفظ وتطبيق'),
+            child: Text('حفظ وتطبيق'.tr),
           ),
           const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.chat),
-            title: const Text('واتساب API (تذكيرات)'),
+            title: Text('واتساب API (تذكيرات)'.tr),
             onTap: () => Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => const WhatsAppSettingsScreen()),
             ),
           ),
-          const Text('المفاتيح تُحفظ على هذا الجهاز فقط وبدون تشفير.'),
+          Text('المفاتيح تُحفظ على هذا الجهاز فقط وبدون تشفير.'.tr),
         ],
       ),
     );

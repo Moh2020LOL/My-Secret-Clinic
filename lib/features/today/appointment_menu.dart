@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,7 +39,7 @@ class AppointmentMenu extends StatelessWidget {
       mode: LaunchMode.externalApplication,
     );
     if (!opened) {
-      messenger.showSnackBar(const SnackBar(content: Text('تعذر فتح واتساب')));
+      messenger.showSnackBar(SnackBar(content: Text('تعذر فتح واتساب'.tr)));
     }
   }
 
@@ -45,7 +47,7 @@ class AppointmentMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = AppScope.of(context).appointments;
     return PopupMenuButton<Object>(
-      tooltip: 'خيارات الموعد',
+      tooltip: 'خيارات الموعد'.tr,
       onSelected: (v) {
         if (v is AppointmentStatus) {
           repo.setStatus(appointment.id, v);
@@ -67,19 +69,19 @@ class AppointmentMenu extends StatelessWidget {
           CheckedPopupMenuItem<Object>(
             value: s,
             checked: appointment.status == s.db,
-            child: Text(s.label),
+            child: Text(s.label.tr),
           ),
         const PopupMenuDivider(),
-        const PopupMenuItem<Object>(value: 'move', child: Text('إعادة جدولة')),
+        PopupMenuItem<Object>(value: 'move', child: Text('إعادة جدولة'.tr)),
         if (appointment.status == AppointmentStatus.upcoming.db)
-          const PopupMenuItem<Object>(
+          PopupMenuItem<Object>(
             value: 'remind',
-            child: Text('تذكير واتساب'),
+            child: Text('تذكير واتساب'.tr),
           ),
         if (appointment.needsReview == 1)
-          const PopupMenuItem<Object>(
+          PopupMenuItem<Object>(
             value: 'accept',
-            child: Text('اعتماد كاستثناء'),
+            child: Text('اعتماد كاستثناء'.tr),
           ),
       ],
       child: child,

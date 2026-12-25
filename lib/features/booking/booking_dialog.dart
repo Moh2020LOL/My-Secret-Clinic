@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -198,7 +200,7 @@ class _BookingScreenState extends State<BookingScreen> {
         !_saving;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'إعادة جدولة' : 'حجز موعد')),
+      appBar: AppBar(title: Text(_isEdit ? 'إعادة جدولة'.tr : 'حجز موعد'.tr)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -214,8 +216,8 @@ class _BookingScreenState extends State<BookingScreen> {
               controller: _complaint,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'الشكوى الأساسية',
+              decoration: InputDecoration(
+                labelText: 'الشكوى الأساسية'.tr,
                 prefixIcon: Icon(Icons.medical_information),
               ),
             ),
@@ -228,7 +230,7 @@ class _BookingScreenState extends State<BookingScreen> {
               OutlinedButton.icon(
                 onPressed: _pickDate,
                 icon: const Icon(Icons.event),
-                label: Text(formatDay(_date)),
+                label: Text(uiDay(_date)),
               ),
               DropdownButton<int>(
                 value: _duration,
@@ -243,26 +245,29 @@ class _BookingScreenState extends State<BookingScreen> {
                     90,
                     _duration,
                   }.toList()..sort())
-                    DropdownMenuItem(value: m, child: Text('$m دقيقة')),
+                    DropdownMenuItem(
+                      value: m,
+                      child: Text('{0} دقيقة'.trp([m])),
+                    ),
                 ],
                 onChanged: (v) => setState(() => _duration = v!),
               ),
             ],
           ),
           SwitchListTile(
-            title: const Text('موعد استثنائي'),
-            subtitle: const Text(
-              'يسمح بالحجز خارج الدوام أو في الاستراحة أو فوق موعد آخر',
+            title: Text('موعد استثنائي'.tr),
+            subtitle: Text(
+              'يسمح بالحجز خارج الدوام أو في الاستراحة أو فوق موعد آخر'.tr,
             ),
             value: _exception,
             onChanged: (v) => setState(() => _exception = v),
           ),
-          const Text('الأوقات المتاحة'),
+          Text('الأوقات المتاحة'.tr),
           const SizedBox(height: 8),
           if (day == null)
             const LinearProgressIndicator()
           else if (slots.isEmpty)
-            const Text('لا توجد أوقات متاحة في هذا اليوم.')
+            Text('لا توجد أوقات متاحة في هذا اليوم.'.tr)
           else
             Wrap(
               spacing: 8,
@@ -270,7 +275,7 @@ class _BookingScreenState extends State<BookingScreen> {
               children: [
                 for (final s in slots)
                   ChoiceChip(
-                    label: Text(formatMinutes(s)),
+                    label: Text(uiTime(s)),
                     selected: _start == s,
                     onSelected: (_) => setState(() => _start = s),
                   ),
@@ -282,31 +287,31 @@ class _BookingScreenState extends State<BookingScreen> {
               child: TextButton.icon(
                 onPressed: _pickTime,
                 icon: const Icon(Icons.more_time),
-                label: const Text('اختيار أي وقت'),
+                label: Text('اختيار أي وقت'.tr),
               ),
             ),
           if (_start != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('الوقت المختار: ${formatMinutes(_start!)}'),
+              child: Text('الوقت المختار: {0}'.trp([uiTime(_start!)])),
             ),
           if (problems.isNotEmpty)
             Card(
               color: _exception ? Colors.orange.shade50 : Colors.red.shade50,
               child: ListTile(
                 leading: const Icon(Icons.warning_amber),
-                title: Text(problems.map((p) => p.message).join('، ')),
+                title: Text(problems.map((p) => p.message.tr).join('، '.tr)),
                 subtitle: Text(
                   _exception
-                      ? 'سيُحفظ كموعد استثنائي.'
-                      : 'فعّل «موعد استثنائي» للمتابعة.',
+                      ? 'سيُحفظ كموعد استثنائي.'.tr
+                      : 'فعّل «موعد استثنائي» للمتابعة.'.tr,
                 ),
               ),
             ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: canSave ? _save : null,
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -353,8 +358,8 @@ class _PatientPickerState extends State<_PatientPicker> {
     return Column(
       children: [
         TextField(
-          decoration: const InputDecoration(
-            labelText: 'ابحث بالاسم أو رقم الجوال',
+          decoration: InputDecoration(
+            labelText: 'ابحث بالاسم أو رقم الجوال'.tr,
             prefixIcon: Icon(Icons.search),
           ),
           onChanged: (v) => setState(() => _query = v),
@@ -384,7 +389,7 @@ class _PatientPickerState extends State<_PatientPicker> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             icon: const Icon(Icons.person_add),
-            label: const Text('مريض جديد'),
+            label: Text('مريض جديد'.tr),
             onPressed: () async {
               final created = await Navigator.of(context).push<Patient>(
                 MaterialPageRoute(

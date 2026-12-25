@@ -1,3 +1,5 @@
+import 'i18n.dart';
+
 const weekdayNames = <int, String>{
   1: 'الاثنين',
   2: 'الثلاثاء',
@@ -34,3 +36,14 @@ DateTime startOfWeek(DateTime d) =>
 
 String formatDay(DateTime d) =>
     '${weekdayNames[d.weekday]} ${d.day}/${d.month}/${d.year}';
+
+/// للواجهة (مترجمة). الدوال أعلاه تبقى بالعربية لرسائل المرضى.
+String uiTime(int m) {
+  final h = (m ~/ 60) % 24;
+  final mm = (m % 60).toString().padLeft(2, '0');
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '$h12:$mm ${(h < 12 ? 'ص' : 'م').tr}';
+}
+
+String uiDay(DateTime d) =>
+    '${weekdayNames[d.weekday]!.tr} ${d.day}/${d.month}/${d.year}';

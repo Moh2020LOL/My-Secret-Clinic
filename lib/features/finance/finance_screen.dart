@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -23,11 +25,11 @@ class FinanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = <(String, Widget)>[
-      if (admin) ('التقرير', _ReportTab(clinic: clinic)),
-      ('العلاجات', ProceduresTab(clinic: clinic)),
-      ('المواد', MaterialsTab(clinic: clinic, admin: admin)),
-      ('الديون', DebtsTab(clinic: clinic, doctorId: doctorId)),
-      if (admin) ('المصاريف', _ExpensesTab(clinic: clinic)),
+      if (admin) ('التقرير'.tr, _ReportTab(clinic: clinic)),
+      ('العلاجات'.tr, ProceduresTab(clinic: clinic)),
+      ('المواد'.tr, MaterialsTab(clinic: clinic, admin: admin)),
+      ('الديون'.tr, DebtsTab(clinic: clinic, doctorId: doctorId)),
+      if (admin) ('المصاريف'.tr, _ExpensesTab(clinic: clinic)),
     ];
     return DefaultTabController(
       length: tabs.length,
@@ -80,7 +82,9 @@ class _ReportTabState extends State<_ReportTab> {
     try {
       await run();
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('تعذر التصدير: $e')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('تعذر التصدير: {0}'.trp([e]))),
+      );
     }
   }
 
@@ -101,31 +105,31 @@ class _ReportTabState extends State<_ReportTab> {
               runSpacing: 8,
               children: [
                 ActionChip(
-                  label: const Text('اليوم'),
+                  label: Text('اليوم'.tr),
                   onPressed: () => _range(today, today),
                 ),
                 ActionChip(
-                  label: const Text('هذا الشهر'),
+                  label: Text('هذا الشهر'.tr),
                   onPressed: () =>
                       _range(DateTime(today.year, today.month), today),
                 ),
                 ActionChip(
-                  label: const Text('هذه السنة'),
+                  label: Text('هذه السنة'.tr),
                   onPressed: () => _range(DateTime(today.year), today),
                 ),
-                ActionChip(label: const Text('فترة محددة'), onPressed: _pick),
+                ActionChip(label: Text('فترة محددة'.tr), onPressed: _pick),
                 ActionChip(
                   avatar: const Icon(Icons.refresh, size: 18),
-                  label: const Text('تحديث'),
+                  label: Text('تحديث'.tr),
                   onPressed: () => _range(_from, _to),
                 ),
               ],
             ),
             Padding(
               padding: const EdgeInsets.all(8),
-              child: Text('من ${dayKey(_from)} إلى ${dayKey(_to)}'),
+              child: Text('من {0} إلى {1}'.trp([dayKey(_from), dayKey(_to)])),
             ),
-            if (snap.hasError) Text('تعذر حساب التقرير: ${snap.error}'),
+            if (snap.hasError) Text('تعذر حساب التقرير: {0}'.trp([snap.error])),
             if (r != null) ...[
               Card(
                 child: Column(
@@ -142,8 +146,8 @@ class _ReportTabState extends State<_ReportTab> {
               for (final e in r.byProcedure.entries)
                 ListTile(
                   title: Text('${e.key} × ${e.value.count}'),
-                  subtitle: Text('إيراد ${money(e.value.revenue, c)}'),
-                  trailing: Text('ربح ${money(e.value.profit, c)}'),
+                  subtitle: Text('إيراد {0}'.trp([money(e.value.revenue, c)])),
+                  trailing: Text('ربح {0}'.trp([money(e.value.profit, c)])),
                 ),
               Wrap(
                 spacing: 8,
@@ -191,7 +195,7 @@ class _ExpensesTab extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('مصروف جديد'),
+          title: Text('مصروف جديد'.tr),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -200,18 +204,18 @@ class _ExpensesTab extends StatelessWidget {
                 isExpanded: true,
                 items: [
                   for (final e in expenseLabels.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    DropdownMenuItem(value: e.key, child: Text(e.value.tr)),
                 ],
                 onChanged: (v) => category = v!,
               ),
               const SizedBox(height: 10),
               NumberField(
                 controller: amount,
-                label: 'المبلغ (${clinic.currency})',
+                label: 'المبلغ ({0})'.trp([clinic.currency]),
               ),
               TextField(
                 controller: note,
-                decoration: const InputDecoration(labelText: 'ملاحظة'),
+                decoration: InputDecoration(labelText: 'ملاحظة'.tr),
               ),
               TextButton(
                 onPressed: () async {
@@ -223,14 +227,14 @@ class _ExpensesTab extends StatelessWidget {
                   );
                   if (d != null) setState(() => date = d);
                 },
-                child: Text(formatDay(date)),
+                child: Text(uiDay(date)),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حفظ'),
+              child: Text('حفظ'.tr),
             ),
           ],
         ),
@@ -257,17 +261,17 @@ class _ExpensesTab extends StatelessWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.add),
-            title: const Text('مصروف جديد'),
+            title: Text('مصروف جديد'.tr),
             onTap: () => _add(context),
           ),
           for (final e in snap.data ?? const <Expense>[])
             ListTile(
               title: Text(
-                '${expenseLabels[e.category]} • ${money(e.amount, clinic.currency)}',
+                '${expenseLabels[e.category]?.tr} • ${money(e.amount, clinic.currency)}',
               ),
               subtitle: Text('${e.day} ${e.note ?? ''}'),
               trailing: IconButton(
-                tooltip: 'حذف',
+                tooltip: 'حذف'.tr,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => finance.deleteExpense(e.id),
               ),

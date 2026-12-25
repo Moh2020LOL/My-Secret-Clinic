@@ -1,4 +1,6 @@
 /// حسابات التكلفة والأرباح (Dart بحت، قابل للاختبار).
+import '../core/i18n.dart';
+
 import 'dart:convert';
 
 const unitLabels = <String, String>{
@@ -177,14 +179,14 @@ class Report {
       revenue - material - other - powerDeducted - generalExpenses;
 
   List<(String, double)> summary() => [
-    ('الإيرادات', revenue),
-    ('المقبوض فعلاً', collected),
-    ('تكلفة المواد', material),
-    ('تكاليف الجلسات الأخرى', other),
-    ('كهرباء الأجهزة (تقدير)', power),
-    ('كهرباء مطروحة من التقدير', powerDeducted),
-    ('المصاريف العامة', generalExpenses),
-    (net >= 0 ? 'صافي الربح' : 'صافي الخسارة', net),
+    ('الإيرادات'.tr, revenue),
+    ('المقبوض فعلاً'.tr, collected),
+    ('تكلفة المواد'.tr, material),
+    ('تكاليف الجلسات الأخرى'.tr, other),
+    ('كهرباء الأجهزة (تقدير)'.tr, power),
+    ('كهرباء مطروحة من التقدير'.tr, powerDeducted),
+    ('المصاريف العامة'.tr, generalExpenses),
+    (net >= 0 ? 'صافي الربح'.tr : 'صافي الخسارة'.tr, net),
   ];
 
   /// CSV مع BOM ليقرأ Excel العربية.
@@ -198,20 +200,20 @@ class Report {
     String n(double v) => v.toStringAsFixed(2);
     final out = StringBuffer('\uFEFF');
     void row(List<String> cells) => out.write('${cells.join(',')}\r\n');
-    row([text('البند'), text('المبلغ')]);
+    row([text('البند'.tr), text('المبلغ'.tr)]);
     for (final (label, value) in summary()) {
       row([text(label), n(value)]);
     }
     row([]);
     row(
       [
-        'التاريخ',
-        'المريض',
-        'الطبيب',
-        'العلاج',
-        'السعر',
-        'التكلفة',
-        'الربح',
+        'التاريخ'.tr,
+        'المريض'.tr,
+        'الطبيب'.tr,
+        'العلاج'.tr,
+        'السعر'.tr,
+        'التكلفة'.tr,
+        'الربح'.tr,
       ].map(text).toList(),
     );
     for (final t in treatments) {
@@ -226,11 +228,13 @@ class Report {
       ]);
     }
     row([]);
-    row(['التاريخ', 'المصروف', 'المبلغ', 'ملاحظة'].map(text).toList());
+    row(
+      ['التاريخ'.tr, 'المصروف'.tr, 'المبلغ'.tr, 'ملاحظة'.tr].map(text).toList(),
+    );
     for (final e in expenses) {
       row([
         e.day,
-        text(expenseLabels[e.category] ?? e.category),
+        text(expenseLabels[e.category]?.tr ?? e.category),
         n(e.amount),
         text(e.note),
       ]);

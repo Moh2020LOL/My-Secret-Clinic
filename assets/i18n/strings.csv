@@ -1,0 +1,347 @@
+key,ar,en
+@name,العربية,English
+@dir,rtl,ltr
+الملف ليس نسخة احتياطية لهذا التطبيق,,This file is not a backup from this app
+النسخة فارغة,,The backup is empty
+استعادة النسخة؟,,Restore backup?
+ستُستبدل كل البيانات الحالية على هذا الجهاز.,,All current data on this device will be replaced.
+إلغاء,,Cancel
+استعادة,,Restore
+تمت الاستعادة,,Restored
+تعذرت الاستعادة: {0},,Restore failed: {0}
+متوقف,,Stopped
+جارٍ الاتصال…,,Connecting…
+التوكن غير صحيح,,Invalid token
+تيليجرام: {0},,Telegram: {0}
+يعمل,,Running
+يعمل (Gemini متعذر),,Running (Gemini unavailable)
+لا يوجد اتصال، ستعاد المحاولة,,"No connection, retrying"
+صيغة الصورة غير مدعومة,,Unsupported image format
+الإيرادات,,Revenue
+المقبوض فعلاً,,Actually collected
+تكلفة المواد,,Material cost
+تكاليف الجلسات الأخرى,,Other session costs
+كهرباء الأجهزة (تقدير),,Device electricity (estimate)
+كهرباء مطروحة من التقدير,,Electricity deducted from estimate
+المصاريف العامة,,General expenses
+صافي الربح,,Net profit
+صافي الخسارة,,Net loss
+البند,,Item
+المبلغ,,Amount
+التاريخ,,Date
+المريض,,Patient
+الطبيب,,Doctor
+العلاج,,Treatment
+السعر,,Price
+التكلفة,,Cost
+الربح,,Profit
+المصروف,,Expense
+ملاحظة,,Note
+بانتظار المزامنة الأولى (تحتاج إنترنت)…,,Waiting for the first sync (internet needed)…
+تعذر الدخول: {0},,Sign-in failed: {0}
+تعذر الاتصال. تسجيل الدخول الأول يحتاج إنترنت.,,Cannot connect. The first sign-in needs internet.
+البريد الإلكتروني,,Email
+كلمة المرور,,Password
+دخول,,Sign in
+تم الإنشاء، جارٍ التحميل…,,"Created, loading…"
+"تعذر الإنشاء. إن كانت العيادة موجودة فاطلب من المدير إضافتك.
+{0}",,"Could not create. If the clinic exists, ask the manager to add you.
+{0}"
+إعداد العيادة,,Clinic setup
+اسم العيادة,,Clinic name
+اسمك (مدير العيادة),,Your name (clinic manager)
+إنشاء,,Create
+تسجيل الخروج,,Sign out
+عندي نسخة احتياطية,,I have a backup
+إعادة جدولة,,Reschedule
+حجز موعد,,Book appointment
+الشكوى الأساسية,,Chief complaint
+{0} دقيقة,,{0} minutes
+موعد استثنائي,,Exceptional appointment
+يسمح بالحجز خارج الدوام أو في الاستراحة أو فوق موعد آخر,,"Allows booking outside hours, during a break or over another appointment"
+الأوقات المتاحة,,Available times
+لا توجد أوقات متاحة في هذا اليوم.,,No available times on this day.
+اختيار أي وقت,,Choose any time
+الوقت المختار: {0},,Selected time: {0}
+سيُحفظ كموعد استثنائي.,,Will be saved as an exception.
+فعّل «موعد استثنائي» للمتابعة.,,Turn on “Exceptional appointment” to continue.
+حفظ,,Save
+ابحث بالاسم أو رقم الجوال,,Search by name or phone
+مريض جديد,,New patient
+أهلاً، {0},,"Welcome, {0}"
+مواعيد اليوم,,Today's appointments
+في الانتظار,,Waiting
+مكتمل,,Completed
+إيراد الشهر,,Revenue this month
+المواعيد القادمة,,Upcoming appointments
+حجز,,Book
+لا توجد مواعيد,,No appointments
+آخر 7 أيام,,Last 7 days
+نبض اليوم,,Day pulse
+اليوم إجازة,,Day off
+علاج جديد,,New treatment
+أضف أمثلة جاهزة للتعديل,,Add ready-made examples to edit
+قالب العلاج,,Treatment template
+إخفاء,,Hide
+اسم العلاج,,Treatment name
+سعر العلاج ({0}),,Treatment price ({0})
+تكاليف أخرى: تعقيم، قفازات… ({0}),,"Other costs: sterilisation, gloves… ({0})"
+تكلفة الجلسة: {0},,Session cost: {0}
+الربح المتوقع: {0},,Expected profit: {0}
+العملة وسعر الكهرباء,,Currency and electricity price
+العملة,,Currency
+سعر الكيلوواط ساعة,,Price per kWh
+مادة,,Material
+الاسم,,Name
+تُستهلك بوحدة,,Used in unit
+سعر العبوة كاملة,,Price of a full package
+كم في العبوة؟,,How much is in a package?
+نبهني عندما يبقى (بوحدة الاستهلاك),,Alert me when this much is left (in usage unit)
+حجم العبوة بـ{0},,Package size in {0}
+مستعملة,,Used
+مخزون {0},,Stock: {0}
+اشتريت,,Purchased
+جرد,,Stock count
+الموجود الآن ({0}),,In stock now ({0})
+عدد العبوات,,Number of packages
+جهاز,,Device
+قدرة السحب (واط),,Power draw (watts)
+مستعمل,,Used
+المخزون غير متتبع,,Stock not tracked
+المتبقي {0} {1},,Remaining {0} {1}
+"العبوة {0} / {1} {2}
+{3}",,"Package {0} / {1} {2}
+{3}"
+المخزون,,Stock
+{0} • {1} لكل كيلوواط ساعة,,{0} • {1} per kWh
+مادة جديدة,,New material
+جهاز جديد,,New device
+{0} واط,,{0} W
+وصل قبض رقم {0},,Receipt no. {0}
+التاريخ: {0},,Date: {0}
+استلمنا من: {0},,Received from: {0}
+المبلغ: {0},,Amount: {0}
+ملاحظة: {0},,Note: {0}
+مجموع العلاجات: {0},,Total treatments: {0}
+مجموع المدفوع حتى الآن: {0},,Total paid so far: {0}
+الباقي: {0},,Balance due: {0}
+رصيد للمريض: {0},,Patient credit: {0}
+التوقيع: ........................,,Signature: ........................
+التقرير المالي من {0} إلى {1} ({2}),,Financial report from {0} to {1} ({2})
+العدد,,Count
+الإيراد,,Revenue
+التقرير,,Report
+العلاجات,,Treatments
+المواد,,Materials
+الديون,,Debts
+المصاريف,,Expenses
+تعذر التصدير: {0},,Export failed: {0}
+اليوم,,Today
+هذا الشهر,,This month
+هذه السنة,,This year
+فترة محددة,,Custom period
+تحديث,,Refresh
+من {0} إلى {1},,From {0} to {1}
+تعذر حساب التقرير: {0},,Could not calculate the report: {0}
+إيراد {0},,Revenue {0}
+ربح {0},,Profit {0}
+مصروف جديد,,New expense
+المبلغ ({0}),,Amount ({0})
+حذف,,Delete
+إضافة مادة أو جهاز,,Add a material or device
+أضف المواد والأجهزة أولاً من تبويب «المواد».,,First add materials and devices in the “Materials” tab.
+{0} (جهاز، بالدقيقة),,"{0} (device, per minute)"
+دقائق,,Minutes
+الكمية,,Quantity
+دفعة جديدة,,New payment
+المبلغ المقبوض ({0}),,Amount received ({0})
+تعذر إنشاء الوصل: {0},,Could not create the receipt: {0}
+الباقي عليه: {0},,Owes: {0}
+المطلوب {0} • المدفوع {1},,Charged {0} • Paid {1}
+دفعة,,Payment
+وصل,,Receipt
+مجموع الديون: {0},,Total debts: {0}
+تسجيل علاج,,Record treatment
+لا توجد علاجات بعد. أضفها من «المالية > العلاجات».,,No treatments yet. Add them in “Finance > Treatments”.
+روتيني,,Routine
+حالة خاصة,,Special case
+السعر ({0}),,Price ({0})
+تكاليف أخرى للجلسة ({0}),,Other session costs ({0})
+السعر: {0},,Price: {0}
+التكلفة: {0} • الربح: {1},,Cost: {0} • Profit: {1}
+الرئيسية,,Home
+جدول اليوم,,Today's schedule
+الأسبوع,,Week
+المرضى,,Patients
+المالية,,Finance
+الإعدادات,,Settings
+تذكيرات الغد,,Tomorrow's reminders
+تعذر الرفع، ستعاد المحاولة,,"Upload failed, will retry"
+متصل ومتزامن,,Connected and synced
+بدون اتصال — التغييرات محفوظة محلياً,,Offline — changes are saved locally
+نوع الصورة,,Image type
+الجوال,,Phone
+الجنس,,Gender
+ذكر,,Male
+أنثى,,Female
+رقم الهوية,,ID number
+العمر,,Age
+الحساسية,,Allergies
+الأمراض المزمنة,,Chronic diseases
+الأدوية الحالية,,Current medications
+تاريخ العائلة,,Family history
+التأمين,,Insurance
+تعديل,,Edit
+إضافة صور,,Add images
+حذف نهائي,,Delete permanently
+إغلاق,,Close
+تعديل الملف,,Edit file
+الاسم الثلاثي *,,Full name (three parts) *
+أدخل الاسم الثلاثي,,Enter the three-part name
+رقم الجوال *,,Phone number *
+رقم غير صحيح,,Invalid number
+عمر غير صحيح,,Invalid age
+التاريخ المرضي للعائلة,,Family medical history
+شركة التأمين,,Insurance company
+بحث بالاسم أو الجوال,,Search by name or phone
+لا يوجد مرضى,,No patients
+تعذر فتح واتساب,,Could not open WhatsApp
+أُرسل {0},,Sent {0}
+أُرسل {0} ثم توقف: {1},,Sent {0} then stopped: {1}
+ربط واتساب API,,Connect WhatsApp API
+الإرسال عبر WhatsApp API,,Send with WhatsApp API
+الإرسال يدوي: يفتح واتساب وتضغط إرسال,,Manual sending: WhatsApp opens and you press send
+{0} موعد غداً,,{0} appointments tomorrow
+إرسال للكل ({0}),,Send all ({0})
+إرسال,,Send
+تحذير قبل ربط الرقم,,Warning before connecting the number
+"قد يتوقف رقمك عن العمل في تطبيق واتساب العادي عند تسجيله في الـ API، فاستعمل رقماً مخصصاً.
+
+وقد تقيّد Meta الرقم أو تحظره إذا أرسلت رسائل لمن لم يوافق أو كثرت البلاغات. الرسائل مدفوعة.",,"Your number may stop working in the normal WhatsApp app once registered in the API, so use a dedicated number.
+
+Meta may also restrict or ban it if you message people who did not agree or get many reports. Messages are paid."
+فهمت، احفظ,,"I understand, save"
+انسخ القيم من Meta for Developers. القالب المعتمد فيه 3 متغيرات: الاسم، اليوم، الساعة. تُحفظ على هذا الجهاز فقط وبدون تشفير.,,"Copy the values from Meta for Developers. The approved template has 3 variables: name, day, time. Stored on this device only, unencrypted."
+الإرسال عبر الـ API,,Send with the API
+عند الإطفاء يفتح واتساب برسالة جاهزة,,"When off, WhatsApp opens with a ready message"
+Graph API version (مثل v00.0),,Graph API version (like v00.0)
+اسم القالب,,Template name
+لغة القالب,,Template language
+تم الحفظ,,Saved
+البوت والربط (اختياري),,Bot and integrations (optional)
+بوت تيليجرام,,Telegram bot
+تشغيل البوت على هذا الجهاز,,Run the bot on this device
+الحالة: {0},,Status: {0}
+توكن البوت من @BotFather,,Bot token from @BotFather
+تذكير المرضى قبل الموعد بيوم,,Remind patients a day before the appointment
+يرد ما دام التطبيق مفتوحاً والجهاز متصلاً. شغّله على جهاز واحد فقط.,,Replies while the app is open and the device is online. Run it on one device only.
+أسلوب ألطف لردود البوت,,Friendlier style for bot replies
+اسم النموذج,,Model name
+لا تُرسل إليه بيانات المرضى. شروط Gemini تمنع استعماله في خدمة يُرجح أن يصلها من هم دون 18 عاماً.,,No patient data is sent to it. Gemini terms forbid using it in a service likely to reach people under 18.
+حفظ وتطبيق,,Save and apply
+واتساب API (تذكيرات),,WhatsApp API (reminders)
+المفاتيح تُحفظ على هذا الجهاز فقط وبدون تشفير.,,"Keys are stored on this device only, unencrypted."
+إضافة موظف,,Add staff member
+أنشئ الحساب أولاً من Supabase > Authentication.,,First create the account in Supabase > Authentication.
+البريد,,Email
+طبيب,,Doctor
+سكرتارية,,Secretary
+مدير,,Manager
+إضافة,,Add
+تمت الإضافة,,Added
+تعذرت الإضافة: {0},,Could not add: {0}
+إضافة طبيب,,Add doctor
+اسم الطبيب,,Doctor name
+توجد بيانات لم تُرفع,,Some data has not been uploaded
+تسجيل الخروج الآن يحذفها نهائياً.,,Signing out now deletes it permanently.
+حذف والخروج,,Delete and sign out
+المظهر واللغة,,Appearance and language
+أبيض,,White
+أسود,,Black
+تلقائي,,Automatic
+اللغة,,Language
+العيادة,,Clinic
+العنوان,,Address
+غير مسجل,,Not set
+هاتف العيادة,,Clinic phone
+الجلسات,,Sessions
+مدة الجلسة الافتراضية,,Default session length
+مدة الجلسة,,Session length
+الاستراحة بين الجلسات,,Break between sessions
+الاستراحة,,Break
+ساعات العمل الأسبوعية,,Weekly working hours
+إجازة,,Day off
+تعديلات أيام محددة,,Changes for specific days
+إلغاء التعديل,,Cancel change
+تعديل / تمديد دوام يوم,,Change / extend hours for a day
+حقول ملف المريض,,Patient file fields
+تيليجرام، Gemini، واتساب,,"Telegram, Gemini, WhatsApp"
+النسخ الاحتياطي,,Backup
+البيانات على هذا الجهاز فقط. احفظ نسخة خارجه كل أسبوع على الأقل.,,Data is on this device only. Keep a copy outside it at least every week.
+حفظ نسخة احتياطية,,Save a backup
+الملف غير مشفر: احفظه في مكان خاص,,The file is not encrypted: keep it somewhere private
+استعادة نسخة,,Restore a backup
+الرد التلقائي,,Auto reply
+يعمل عند تشغيل سيرفر الرد (مجلد server). وضع AI يلطّف أسلوب البوت فقط.,,Works when the reply server (server folder) is running. AI mode only softens the bot style.
+بوت تقليدي,,Rule-based bot
+ذكاء اصطناعي,,Artificial intelligence
+لمن راسل البوت فقط,,For people who messaged the bot only
+الحساب,,Account
+تغييرات رفضها السيرفر,,Changes rejected by the server
+أخطاء المزامنة,,Sync errors
+لا يوجد,,None
+من,,From
+إلى,,To
+وقت النهاية يجب أن يكون بعد البداية,,End time must be after start time
+خيارات الموعد,,Appointment options
+تذكير واتساب,,WhatsApp reminder
+اعتماد كاستثناء,,Approve as exception
+يدوي,,Manual
+{0} د,,{0} min
+استثناء,,Exception
+يحتاج مراجعة: تضارب,,Needs review: conflict
+الأسبوع السابق,,Previous week
+الأسبوع التالي,,Next week
+استراحة,,Break
+قادم,,Upcoming
+قيد الكشف,,In examination
+ملغي,,Cancelled
+عادي,,Normal
+البوت,,Bot
+الذكاء الاصطناعي,,AI
+حساسية,,Allergy
+بطاقة تأمين,,Insurance card
+كشف قديم,,Old examination
+أشعة,,X-ray
+تحاليل,,Lab results
+التأمين الصحي,,Health insurance
+صور الكشوفات والأشعة والتحاليل,,"Examination, X-ray and lab images"
+خارج ساعات الدوام,,Outside working hours
+يتعارض مع موعد آخر,,Conflicts with another appointment
+يقع داخل وقت الاستراحة,,Falls inside the break
+مرضى الحساسية,,Patients with allergies
+أمراض مزمنة,,Chronic conditions
+مؤمَّنون,,Insured
+لديهم صور,,Have images
+حبة,,Piece
+غرام,,Gram
+مل,,ml
+سم,,cm
+سنتيلتر,,Centilitre
+ديسيلتر,,Decilitre
+لتر,,Litre
+إيجار,,Rent
+فاتورة كهرباء,,Electricity bill
+رواتب,,Salaries
+صيانة,,Maintenance
+شراء مواد (للعلم، لا تُطرح),,"Material purchase (info only, not deducted)"
+أخرى,,Other
+الاثنين,,Monday
+الثلاثاء,,Tuesday
+الأربعاء,,Wednesday
+الخميس,,Thursday
+الجمعة,,Friday
+السبت,,Saturday
+الأحد,,Sunday
+ص,,AM
+م,,PM

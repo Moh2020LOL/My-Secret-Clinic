@@ -1,3 +1,5 @@
+import '../core/i18n.dart';
+
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
@@ -39,11 +41,11 @@ Future<void> exportBackup(PowerSyncDatabase db) async {
 Future<void> importBackup(PowerSyncDatabase db, String content) async {
   final json = jsonDecode(content);
   if (json is! Map || json['type'] != _marker) {
-    throw const FormatException('الملف ليس نسخة احتياطية لهذا التطبيق');
+    throw FormatException('الملف ليس نسخة احتياطية لهذا التطبيق'.tr);
   }
   final data = json['tables'] as Map;
   if ((data['clinics'] as List?)?.isEmpty ?? true) {
-    throw const FormatException('النسخة فارغة');
+    throw FormatException('النسخة فارغة'.tr);
   }
   await db.writeTransaction((tx) async {
     for (final MapEntry(key: table, value: columns) in _tables.entries) {
@@ -76,16 +78,16 @@ Future<void> pickAndRestore(BuildContext context, PowerSyncDatabase db) async {
   final sure = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('استعادة النسخة؟'),
-      content: const Text('ستُستبدل كل البيانات الحالية على هذا الجهاز.'),
+      title: Text('استعادة النسخة؟'.tr),
+      content: Text('ستُستبدل كل البيانات الحالية على هذا الجهاز.'.tr),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('إلغاء'),
+          child: Text('إلغاء'.tr),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('استعادة'),
+          child: Text('استعادة'.tr),
         ),
       ],
     ),
@@ -93,8 +95,10 @@ Future<void> pickAndRestore(BuildContext context, PowerSyncDatabase db) async {
   if (sure != true) return;
   try {
     await importBackup(db, await file.readAsString());
-    messenger.showSnackBar(const SnackBar(content: Text('تمت الاستعادة')));
+    messenger.showSnackBar(SnackBar(content: Text('تمت الاستعادة'.tr)));
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('تعذرت الاستعادة: $e')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('تعذرت الاستعادة: {0}'.trp([e]))),
+    );
   }
 }

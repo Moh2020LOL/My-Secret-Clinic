@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -19,6 +21,9 @@ Future<void> _share(Uint8List bytes, String name, String mime) async {
 
 Future<void> exportCsv(Report report, String from, String to) =>
     _share(utf8.encode(report.toCsv()), 'report $from $to.csv', 'text/csv');
+
+pw.TextDirection get _direction =>
+    I18n.isRtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
 
 Future<pw.ThemeData> _theme() async {
   Future<pw.Font> font(String name) async =>
@@ -43,7 +48,7 @@ Future<void> exportReceipt(
   doc.addPage(
     pw.Page(
       pageFormat: PdfPageFormat.a5,
-      textDirection: pw.TextDirection.rtl,
+      textDirection: _direction,
       build: (context) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
@@ -55,24 +60,24 @@ Future<void> exportReceipt(
           if (clinic.phone?.isNotEmpty ?? false) pw.Text(clinic.phone!),
           pw.Divider(),
           pw.Text(
-            'وصل قبض رقم $number',
+            'وصل قبض رقم {0}'.trp([number]),
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('التاريخ: ${payment.day}'),
-          pw.Text('استلمنا من: $patient'),
-          pw.Text('المبلغ: ${n(payment.amount)}'),
+          pw.Text('التاريخ: {0}'.trp([payment.day])),
+          pw.Text('استلمنا من: {0}'.trp([patient])),
+          pw.Text('المبلغ: {0}'.trp([n(payment.amount)])),
           if (payment.note?.isNotEmpty ?? false)
-            pw.Text('ملاحظة: ${payment.note}'),
+            pw.Text('ملاحظة: {0}'.trp([payment.note])),
           pw.SizedBox(height: 16),
-          pw.Text('مجموع العلاجات: ${n(charged)}'),
-          pw.Text('مجموع المدفوع حتى الآن: ${n(paid)}'),
+          pw.Text('مجموع العلاجات: {0}'.trp([n(charged)])),
+          pw.Text('مجموع المدفوع حتى الآن: {0}'.trp([n(paid)])),
           pw.Text(
             charged >= paid
-                ? 'الباقي: ${n(charged - paid)}'
-                : 'رصيد للمريض: ${n(paid - charged)}',
+                ? 'الباقي: {0}'.trp([n(charged - paid)])
+                : 'رصيد للمريض: {0}'.trp([n(paid - charged)]),
           ),
           pw.SizedBox(height: 30),
-          pw.Text('التوقيع: ........................'),
+          pw.Text('التوقيع: ........................'.tr),
         ],
       ),
     ),
@@ -96,30 +101,34 @@ Future<void> exportPdf(
         data: rows,
         headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
         headerDecoration: const pw.BoxDecoration(color: PdfColors.teal100),
-        cellAlignment: pw.Alignment.centerRight,
+        cellAlignment: I18n.isRtl
+            ? pw.Alignment.centerRight
+            : pw.Alignment.centerLeft,
       );
 
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
-      textDirection: pw.TextDirection.rtl,
+      textDirection: _direction,
       maxPages: 500,
       build: (context) => [
         pw.Text(
           clinic,
           style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
         ),
-        pw.Text('التقرير المالي من $from إلى $to ($currency)'),
+        pw.Text(
+          'التقرير المالي من {0} إلى {1} ({2})'.trp([from, to, currency]),
+        ),
         pw.SizedBox(height: 12),
         table(
-          ['البند', 'المبلغ'],
+          ['البند'.tr, 'المبلغ'.tr],
           [
             for (final (l, v) in report.summary()) [l, n(v)],
           ],
         ),
         pw.SizedBox(height: 12),
         table(
-          ['العلاج', 'العدد', 'الإيراد', 'التكلفة', 'الربح'],
+          ['العلاج'.tr, 'العدد'.tr, 'الإيراد'.tr, 'التكلفة'.tr, 'الربح'.tr],
           [
             for (final e in report.byProcedure.entries)
               [
@@ -133,10 +142,10 @@ Future<void> exportPdf(
         ),
         pw.SizedBox(height: 12),
         table(
-          ['المصروف', 'المبلغ'],
+          ['المصروف'.tr, 'المبلغ'.tr],
           [
             for (final e in report.byCategory.entries)
-              [expenseLabels[e.key] ?? e.key, n(e.value)],
+              [expenseLabels[e.key]?.tr ?? e.key, n(e.value)],
           ],
         ),
       ],

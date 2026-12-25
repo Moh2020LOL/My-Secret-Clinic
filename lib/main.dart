@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config.dart';
+import 'core/prefs.dart';
 import 'data/app_services.dart';
 
 Future<void> main() async {
@@ -14,6 +15,7 @@ Future<void> main() async {
       publishableKey: AppConfig.supabaseKey,
     );
   }
+  await UiPrefs.instance.load();
   final services = await AppServices.open();
   runApp(IyadatiApp(services: services));
 }

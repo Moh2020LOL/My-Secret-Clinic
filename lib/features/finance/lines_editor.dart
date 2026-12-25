@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../data/app_services.dart';
@@ -47,17 +49,19 @@ class LinesEditor extends StatelessWidget {
     final picked = await showDialog<CostLine>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('إضافة مادة أو جهاز'),
+        title: Text('إضافة مادة أو جهاز'.tr),
         children: [
           if (options.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
-              child: Text('أضف المواد والأجهزة أولاً من تبويب «المواد».'),
+              child: Text('أضف المواد والأجهزة أولاً من تبويب «المواد».'.tr),
             ),
           for (final o in options)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, o),
-              child: Text(o.isDevice ? '${o.name} (جهاز، بالدقيقة)' : o.name),
+              child: Text(
+                o.isDevice ? '{0} (جهاز، بالدقيقة)'.trp([o.name]) : o.name,
+              ),
             ),
         ],
       ),
@@ -87,7 +91,7 @@ class LinesEditor extends StatelessWidget {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: lines[i].isDevice ? 'دقائق' : 'الكمية',
+                    labelText: lines[i].isDevice ? 'دقائق'.tr : 'الكمية'.tr,
                   ),
                   onChanged: (v) => onChanged(
                     [...lines]..[i] = lines[i].withQty(parseNumber(v) ?? 0),
@@ -95,7 +99,7 @@ class LinesEditor extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'حذف',
+                tooltip: 'حذف'.tr,
                 icon: const Icon(Icons.close),
                 onPressed: () => onChanged([...lines]..removeAt(i)),
               ),
@@ -107,7 +111,7 @@ class LinesEditor extends StatelessWidget {
         child: TextButton.icon(
           onPressed: () => _add(context),
           icon: const Icon(Icons.add),
-          label: const Text('إضافة مادة أو جهاز'),
+          label: Text('إضافة مادة أو جهاز'.tr),
         ),
       ),
     ],

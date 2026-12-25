@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -52,7 +54,7 @@ class _TodayScreenState extends State<TodayScreen> {
           doctorId: widget.doctorId,
         ),
         icon: const Icon(Icons.add),
-        label: const Text('حجز'),
+        label: Text('حجز'.tr),
       ),
       body: Column(
         children: [
@@ -62,20 +64,20 @@ class _TodayScreenState extends State<TodayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  formatDay(DateTime.now()),
+                  uiDay(DateTime.now()),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'بحث بالاسم أو الجوال',
+                  decoration: InputDecoration(
+                    labelText: 'بحث بالاسم أو الجوال'.tr,
                     prefixIcon: Icon(Icons.search),
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
                 const SizedBox(height: 8),
                 _chips<AppointmentStatus>(
-                  [for (final s in AppointmentStatus.values) (s, s.label)],
+                  [for (final s in AppointmentStatus.values) (s, s.label.tr)],
                   _status,
                   (v) => _status = v,
                 ),
@@ -83,12 +85,12 @@ class _TodayScreenState extends State<TodayScreen> {
                   spacing: 16,
                   children: [
                     _chips<AppointmentKind>(
-                      [for (final k in AppointmentKind.values) (k, k.label)],
+                      [for (final k in AppointmentKind.values) (k, k.label.tr)],
                       _kind,
                       (v) => _kind = v,
                     ),
                     _chips<bool>(
-                      const [(false, 'يدوي'), (true, 'تلقائي')],
+                      [(false, 'يدوي'.tr), (true, 'تلقائي'.tr)],
                       _automatic,
                       (v) => _automatic = v,
                     ),
@@ -121,8 +123,9 @@ class _TodayScreenState extends State<TodayScreen> {
                         v.patient.phone,
                       );
                 }).toList();
-                if (items.isEmpty)
-                  return const Center(child: Text('لا توجد مواعيد'));
+                if (items.isEmpty) {
+                  return Center(child: Text('لا توجد مواعيد'.tr));
+                }
                 return ListView.builder(
                   padding: const EdgeInsets.only(bottom: 88),
                   itemCount: items.length,
@@ -141,19 +144,21 @@ class _TodayScreenState extends State<TodayScreen> {
     final status = AppointmentStatus.fromDb(a.status);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      color: a.needsReview == 1 ? Colors.red.shade50 : null,
+      color: a.needsReview == 1
+          ? Theme.of(context).colorScheme.errorContainer
+          : null,
       child: ListTile(
         leading: Text(
-          formatMinutes(a.startMin),
+          uiTime(a.startMin),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         title: Text(v.patient.fullName),
         subtitle: Text(
           [
-            '${a.durationMin} د',
-            status.label,
-            if (a.kind == AppointmentKind.exception.db) 'استثناء',
-            if (a.needsReview == 1) 'يحتاج مراجعة: تضارب',
+            '{0} د'.trp([a.durationMin]),
+            status.label.tr,
+            if (a.kind == AppointmentKind.exception.db) 'استثناء'.tr,
+            if (a.needsReview == 1) 'يحتاج مراجعة: تضارب'.tr,
             if (a.chiefComplaint != null) a.chiefComplaint!,
           ].join(' • '),
         ),

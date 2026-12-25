@@ -1,8 +1,11 @@
+import '../../core/i18n.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/format.dart';
+import '../../core/prefs.dart';
 import '../../core/text_utils.dart';
 import '../../core/config.dart';
 import '../../data/app_services.dart';
@@ -51,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
               context,
               int.tryParse(toLatinDigits(text).trim()),
             ),
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -77,7 +80,7 @@ class SettingsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, text.trim()),
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -100,7 +103,7 @@ class SettingsScreen extends StatelessWidget {
     if (!context.mounted) return;
     final result = await showDialog<DaySchedule>(
       context: context,
-      builder: (_) => _HoursDialog(title: formatDay(date), initial: current),
+      builder: (_) => _HoursDialog(title: uiDay(date), initial: current),
     );
     if (result != null) {
       await repo.saveOverride(clinic.id, doctorId, dayKey(date), result);
@@ -114,25 +117,28 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إضافة موظف'),
+        title: Text('إضافة موظف'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('أنشئ الحساب أولاً من Supabase > Authentication.'),
+            Text('أنشئ الحساب أولاً من Supabase > Authentication.'.tr),
             TextField(
-              decoration: const InputDecoration(labelText: 'البريد'),
+              decoration: InputDecoration(labelText: 'البريد'.tr),
               onChanged: (v) => email = v,
             ),
             TextField(
-              decoration: const InputDecoration(labelText: 'الاسم'),
+              decoration: InputDecoration(labelText: 'الاسم'.tr),
               onChanged: (v) => name = v,
             ),
             DropdownButtonFormField<String>(
               initialValue: role,
-              items: const [
-                DropdownMenuItem(value: 'doctor', child: Text('طبيب')),
-                DropdownMenuItem(value: 'secretary', child: Text('سكرتارية')),
-                DropdownMenuItem(value: 'admin', child: Text('مدير')),
+              items: [
+                DropdownMenuItem(value: 'doctor', child: Text('طبيب'.tr)),
+                DropdownMenuItem(
+                  value: 'secretary',
+                  child: Text('سكرتارية'.tr),
+                ),
+                DropdownMenuItem(value: 'admin', child: Text('مدير'.tr)),
               ],
               onChanged: (v) => role = v!,
             ),
@@ -141,7 +147,7 @@ class SettingsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('إضافة'),
+            child: Text('إضافة'.tr),
           ),
         ],
       ),
@@ -152,9 +158,11 @@ class SettingsScreen extends StatelessWidget {
         'add_staff',
         params: {'p_email': email, 'p_full_name': name, 'p_role': role},
       );
-      messenger.showSnackBar(const SnackBar(content: Text('تمت الإضافة')));
+      messenger.showSnackBar(SnackBar(content: Text('تمت الإضافة'.tr)));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('تعذرت الإضافة: $e')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('تعذرت الإضافة: {0}'.trp([e]))),
+      );
     }
   }
 
@@ -164,15 +172,15 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إضافة طبيب'),
+        title: Text('إضافة طبيب'.tr),
         content: TextField(
-          decoration: const InputDecoration(labelText: 'اسم الطبيب'),
+          decoration: InputDecoration(labelText: 'اسم الطبيب'.tr),
           onChanged: (v) => name = v,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('إضافة'),
+            child: Text('إضافة'.tr),
           ),
         ],
       ),
@@ -189,16 +197,16 @@ class SettingsScreen extends StatelessWidget {
       final sure = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('توجد بيانات لم تُرفع'),
-          content: const Text('تسجيل الخروج الآن يحذفها نهائياً.'),
+          title: Text('توجد بيانات لم تُرفع'.tr),
+          content: Text('تسجيل الخروج الآن يحذفها نهائياً.'.tr),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('إلغاء'),
+              child: Text('إلغاء'.tr),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حذف والخروج'),
+              child: Text('حذف والخروج'.tr),
             ),
           ],
         ),
@@ -218,38 +226,63 @@ class SettingsScreen extends StatelessWidget {
     final app = AppScope.of(context);
     return ListView(
       children: [
-        _title(context, 'العيادة'),
+        _title(context, 'المظهر واللغة'.tr),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SegmentedButton<ThemeMode>(
+            segments: [
+              ButtonSegment(value: ThemeMode.light, label: Text('أبيض'.tr)),
+              ButtonSegment(value: ThemeMode.dark, label: Text('أسود'.tr)),
+              ButtonSegment(value: ThemeMode.system, label: Text('تلقائي'.tr)),
+            ],
+            selected: {UiPrefs.instance.themeMode},
+            onSelectionChanged: (s) => UiPrefs.instance.setTheme(s.first),
+          ),
+        ),
         ListTile(
-          title: const Text('العنوان'),
-          subtitle: Text(clinic.address ?? 'غير مسجل'),
+          leading: const Icon(Icons.language),
+          title: Text('اللغة'.tr),
+          trailing: DropdownButton<String>(
+            value: I18n.code,
+            items: [
+              for (final l in I18n.languages)
+                DropdownMenuItem(value: l, child: Text(I18n.nameOf(l))),
+            ],
+            onChanged: (l) => UiPrefs.instance.setLanguage(l!),
+          ),
+        ),
+        _title(context, 'العيادة'.tr),
+        ListTile(
+          title: Text('العنوان'.tr),
+          subtitle: Text(clinic.address ?? 'غير مسجل'.tr),
           enabled: _admin,
           onTap: () => _text(
             context,
-            'العنوان',
+            'العنوان'.tr,
             clinic.address,
             (v) => ClinicsCompanion(address: Value(v)),
           ),
         ),
         ListTile(
-          title: const Text('هاتف العيادة'),
-          subtitle: Text(clinic.phone ?? 'غير مسجل'),
+          title: Text('هاتف العيادة'.tr),
+          subtitle: Text(clinic.phone ?? 'غير مسجل'.tr),
           enabled: _admin,
           onTap: () => _text(
             context,
-            'هاتف العيادة',
+            'هاتف العيادة'.tr,
             clinic.phone,
             (v) => ClinicsCompanion(phone: Value(v)),
           ),
         ),
 
-        _title(context, 'الجلسات'),
+        _title(context, 'الجلسات'.tr),
         ListTile(
-          title: const Text('مدة الجلسة الافتراضية'),
-          trailing: Text('${clinic.sessionMin} دقيقة'),
+          title: Text('مدة الجلسة الافتراضية'.tr),
+          trailing: Text('{0} دقيقة'.trp([clinic.sessionMin])),
           enabled: _admin,
           onTap: () => _number(
             context,
-            'مدة الجلسة',
+            'مدة الجلسة'.tr,
             clinic.sessionMin,
             5,
             480,
@@ -257,12 +290,12 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         ListTile(
-          title: const Text('الاستراحة بين الجلسات'),
-          trailing: Text('${clinic.bufferMin} دقيقة'),
+          title: Text('الاستراحة بين الجلسات'.tr),
+          trailing: Text('{0} دقيقة'.trp([clinic.bufferMin])),
           enabled: _admin,
           onTap: () => _number(
             context,
-            'الاستراحة',
+            'الاستراحة'.tr,
             clinic.bufferMin,
             0,
             120,
@@ -270,7 +303,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
 
-        _title(context, 'ساعات العمل الأسبوعية'),
+        _title(context, 'ساعات العمل الأسبوعية'.tr),
         StreamBuilder<List<WorkingHour>>(
           stream: app.clinic.watchHours(doctorId),
           builder: (context, snap) {
@@ -292,17 +325,17 @@ class SettingsScreen extends StatelessWidget {
                             );
                       return ListTile(
                         dense: true,
-                        title: Text(weekdayNames[wd]!),
+                        title: Text(weekdayNames[wd]!.tr),
                         trailing: Text(
                           s.isOff
-                              ? 'إجازة'
-                              : '${formatMinutes(s.start)} - ${formatMinutes(s.end)}',
+                              ? 'إجازة'.tr
+                              : '${uiTime(s.start)} - ${uiTime(s.end)}',
                         ),
                         onTap: () async {
                           final result = await showDialog<DaySchedule>(
                             context: context,
                             builder: (_) => _HoursDialog(
-                              title: weekdayNames[wd]!,
+                              title: weekdayNames[wd]!.tr,
                               initial: s,
                             ),
                           );
@@ -323,7 +356,7 @@ class SettingsScreen extends StatelessWidget {
           },
         ),
 
-        _title(context, 'تعديلات أيام محددة'),
+        _title(context, 'تعديلات أيام محددة'.tr),
         StreamBuilder<List<DayOverride>>(
           stream: app.clinic.watchOverrides(doctorId),
           builder: (context, snap) {
@@ -334,14 +367,14 @@ class SettingsScreen extends StatelessWidget {
                   (o) => o.day.compareTo(today) >= 0,
                 ))
                   ListTile(
-                    title: Text(formatDay(parseDay(o.day))),
+                    title: Text(uiDay(parseDay(o.day))),
                     subtitle: Text(
                       o.isOff == 1
-                          ? 'إجازة'
-                          : '${formatMinutes(o.startMin)} - ${formatMinutes(o.endMin)}',
+                          ? 'إجازة'.tr
+                          : '${uiTime(o.startMin)} - ${uiTime(o.endMin)}',
                     ),
                     trailing: IconButton(
-                      tooltip: 'إلغاء التعديل',
+                      tooltip: 'إلغاء التعديل'.tr,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => app.clinic.deleteOverride(o.id),
                     ),
@@ -353,10 +386,10 @@ class SettingsScreen extends StatelessWidget {
         TextButton.icon(
           onPressed: () => _addOverride(context),
           icon: const Icon(Icons.edit_calendar),
-          label: const Text('تعديل / تمديد دوام يوم'),
+          label: Text('تعديل / تمديد دوام يوم'.tr),
         ),
 
-        _title(context, 'حقول ملف المريض'),
+        _title(context, 'حقول ملف المريض'.tr),
         StreamBuilder<Set<String>>(
           stream: app.clinic.watchDisabledFields(doctorId),
           builder: (context, snap) => Column(
@@ -364,7 +397,7 @@ class SettingsScreen extends StatelessWidget {
               for (final f in optionalFields.entries)
                 SwitchListTile(
                   dense: true,
-                  title: Text(f.value),
+                  title: Text(f.value.tr),
                   value: !(snap.data?.contains(f.key) ?? false),
                   onChanged: (v) =>
                       app.clinic.setField(clinic.id, doctorId, f.key, v),
@@ -377,53 +410,55 @@ class SettingsScreen extends StatelessWidget {
           if (_admin)
             ListTile(
               leading: const Icon(Icons.smart_toy),
-              title: const Text('البوت والربط (اختياري)'),
-              subtitle: const Text('تيليجرام، Gemini، واتساب'),
+              title: Text('البوت والربط (اختياري)'.tr),
+              subtitle: Text('تيليجرام، Gemini، واتساب'.tr),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(builder: (_) => const BotScreen()),
               ),
             ),
-          _title(context, 'النسخ الاحتياطي'),
-          const ListTile(
+          _title(context, 'النسخ الاحتياطي'.tr),
+          ListTile(
             dense: true,
             title: Text(
-              'البيانات على هذا الجهاز فقط. احفظ نسخة خارجه كل أسبوع على الأقل.',
+              'البيانات على هذا الجهاز فقط. احفظ نسخة خارجه كل أسبوع على الأقل.'
+                  .tr,
             ),
           ),
           if (_admin) ...[
             ListTile(
               leading: const Icon(Icons.backup),
-              title: const Text('حفظ نسخة احتياطية'),
-              subtitle: const Text('الملف غير مشفر: احفظه في مكان خاص'),
+              title: Text('حفظ نسخة احتياطية'.tr),
+              subtitle: Text('الملف غير مشفر: احفظه في مكان خاص'.tr),
               onTap: () => exportBackup(app.powersync),
             ),
             ListTile(
               leading: const Icon(Icons.restore),
-              title: const Text('استعادة نسخة'),
+              title: Text('استعادة نسخة'.tr),
               onTap: () => pickAndRestore(context, app.powersync),
             ),
             ListTile(
               leading: const Icon(Icons.person_add),
-              title: const Text('إضافة طبيب'),
+              title: Text('إضافة طبيب'.tr),
               onTap: () => _addDoctor(context),
             ),
           ],
         ],
         if (AppConfig.isCloud) ...[
-          _title(context, 'الرد التلقائي'),
-          const ListTile(
+          _title(context, 'الرد التلقائي'.tr),
+          ListTile(
             dense: true,
             title: Text(
-              'يعمل عند تشغيل سيرفر الرد (مجلد server). وضع AI يلطّف أسلوب البوت فقط.',
+              'يعمل عند تشغيل سيرفر الرد (مجلد server). وضع AI يلطّف أسلوب البوت فقط.'
+                  .tr,
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'off', label: Text('متوقف')),
-                ButtonSegment(value: 'rules', label: Text('بوت تقليدي')),
-                ButtonSegment(value: 'ai', label: Text('ذكاء اصطناعي')),
+              segments: [
+                ButtonSegment(value: 'off', label: Text('متوقف'.tr)),
+                ButtonSegment(value: 'rules', label: Text('بوت تقليدي'.tr)),
+                ButtonSegment(value: 'ai', label: Text('ذكاء اصطناعي'.tr)),
               ],
               selected: {clinic.botMode},
               onSelectionChanged: _admin
@@ -435,8 +470,8 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           SwitchListTile(
-            title: const Text('تذكير المرضى قبل الموعد بيوم'),
-            subtitle: const Text('لمن راسل البوت فقط'),
+            title: Text('تذكير المرضى قبل الموعد بيوم'.tr),
+            subtitle: Text('لمن راسل البوت فقط'.tr),
             value: clinic.reminders == 1,
             onChanged: _admin
                 ? (v) => app.clinic.updateClinic(
@@ -446,16 +481,16 @@ class SettingsScreen extends StatelessWidget {
                 : null,
           ),
 
-          _title(context, 'الحساب'),
+          _title(context, 'الحساب'.tr),
           if (_admin)
             ListTile(
               leading: const Icon(Icons.group_add),
-              title: const Text('إضافة موظف'),
+              title: Text('إضافة موظف'.tr),
               onTap: () => _addStaff(context),
             ),
           ListTile(
             leading: const Icon(Icons.sync_problem),
-            title: const Text('تغييرات رفضها السيرفر'),
+            title: Text('تغييرات رفضها السيرفر'.tr),
             onTap: () async {
               final rows = await app.powersync.getAll(
                 'SELECT * FROM sync_errors ORDER BY created_at DESC',
@@ -464,12 +499,12 @@ class SettingsScreen extends StatelessWidget {
               await showDialog<void>(
                 context: context,
                 builder: (_) => SimpleDialog(
-                  title: const Text('أخطاء المزامنة'),
+                  title: Text('أخطاء المزامنة'.tr),
                   children: [
                     if (rows.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text('لا يوجد'),
+                        child: Text('لا يوجد'.tr),
                       ),
                     for (final r in rows)
                       ListTile(
@@ -483,7 +518,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('تسجيل الخروج'),
+            title: Text('تسجيل الخروج'.tr),
             onTap: () => _signOut(context),
           ),
         ],
@@ -507,7 +542,7 @@ class _HoursDialogState extends State<_HoursDialog> {
 
   Widget _time(String label, int value, ValueChanged<int> onPicked) => ListTile(
     title: Text(label),
-    trailing: Text(formatMinutes(value)),
+    trailing: Text(uiTime(value)),
     enabled: !_off,
     onTap: () async {
       final t = await showTimePicker(
@@ -525,15 +560,15 @@ class _HoursDialogState extends State<_HoursDialog> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SwitchListTile(
-          title: const Text('إجازة'),
+          title: Text('إجازة'.tr),
           value: _off,
           onChanged: (v) => setState(() => _off = v),
         ),
-        _time('من', _start, (v) => _start = v),
-        _time('إلى', _end, (v) => _end = v),
+        _time('من'.tr, _start, (v) => _start = v),
+        _time('إلى'.tr, _end, (v) => _end = v),
         if (_end <= _start)
-          const Text(
-            'وقت النهاية يجب أن يكون بعد البداية',
+          Text(
+            'وقت النهاية يجب أن يكون بعد البداية'.tr,
             style: TextStyle(color: Colors.red),
           ),
       ],
@@ -541,7 +576,7 @@ class _HoursDialogState extends State<_HoursDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('إلغاء'),
+        child: Text('إلغاء'.tr),
       ),
       FilledButton(
         onPressed: _end <= _start
@@ -550,7 +585,7 @@ class _HoursDialogState extends State<_HoursDialog> {
                 context,
                 DaySchedule(isOff: _off, start: _start, end: _end),
               ),
-        child: const Text('حفظ'),
+        child: Text('حفظ'.tr),
       ),
     ],
   );

@@ -1,9 +1,12 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart' show SyncStatus;
 
 import '../../core/config.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
+import '../dashboard/dashboard_screen.dart';
 import '../finance/finance_screen.dart';
 import '../patients/patients_screen.dart';
 import '../reminders/reminders_screen.dart';
@@ -44,7 +47,17 @@ class _HomeShellState extends State<HomeShell> {
 
           final entries = <(String, IconData, Widget)>[
             (
-              'جدول اليوم',
+              'الرئيسية'.tr,
+              Icons.space_dashboard,
+              DashboardScreen(
+                key: ValueKey('home-$doctorId'),
+                clinic: clinic,
+                me: widget.me,
+                doctorId: doctorId,
+              ),
+            ),
+            (
+              'جدول اليوم'.tr,
               Icons.today,
               TodayScreen(
                 key: ValueKey(doctorId),
@@ -53,18 +66,18 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
             (
-              'الأسبوع',
+              'الأسبوع'.tr,
               Icons.calendar_view_week,
               WeekScreen(clinic: clinic, doctorId: doctorId),
             ),
             (
-              'المرضى',
+              'المرضى'.tr,
               Icons.people_alt,
               PatientsScreen(clinic: clinic, doctorId: doctorId),
             ),
             if (widget.me.role != 'secretary')
               (
-                'المالية',
+                'المالية'.tr,
                 Icons.payments,
                 FinanceScreen(
                   clinic: clinic,
@@ -73,7 +86,7 @@ class _HomeShellState extends State<HomeShell> {
                 ),
               ),
             (
-              'الإعدادات',
+              'الإعدادات'.tr,
               Icons.settings,
               SettingsScreen(clinic: clinic, me: widget.me, doctorId: doctorId),
             ),
@@ -86,7 +99,7 @@ class _HomeShellState extends State<HomeShell> {
               title: Text(entries[index].$1),
               actions: [
                 IconButton(
-                  tooltip: 'تذكيرات الغد',
+                  tooltip: 'تذكيرات الغد'.tr,
                   icon: const Icon(Icons.notifications_active),
                   onPressed: () => Navigator.of(context).push<void>(
                     MaterialPageRoute(
@@ -116,6 +129,13 @@ class _HomeShellState extends State<HomeShell> {
                 if (wide)
                   NavigationRail(
                     selectedIndex: index,
+                    leading: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset('assets/images/icon.png', width: 44),
+                      ),
+                    ),
                     onDestinationSelected: (i) => setState(() => _index = i),
                     labelType: NavigationRailLabelType.all,
                     destinations: [
@@ -161,13 +181,17 @@ class _SyncBadge extends StatelessWidget {
       builder: (context, snap) {
         final s = snap.data!;
         final (icon, color, tip) = s.uploadError != null
-            ? (Icons.sync_problem, Colors.orange, 'تعذر الرفع، ستعاد المحاولة')
+            ? (
+                Icons.sync_problem,
+                Colors.orange,
+                'تعذر الرفع، ستعاد المحاولة'.tr,
+              )
             : s.connected
-            ? (Icons.cloud_done, Colors.green, 'متصل ومتزامن')
+            ? (Icons.cloud_done, Colors.green, 'متصل ومتزامن'.tr)
             : (
                 Icons.cloud_off,
                 Colors.grey,
-                'بدون اتصال — التغييرات محفوظة محلياً',
+                'بدون اتصال — التغييرات محفوظة محلياً'.tr,
               );
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),

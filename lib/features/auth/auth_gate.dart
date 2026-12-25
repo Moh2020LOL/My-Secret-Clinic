@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart' show SyncStatus;
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
@@ -56,14 +58,14 @@ class _ClinicGate extends StatelessWidget {
           initialData: app.powersync.currentStatus,
           builder: (context, status) {
             if (status.data?.hasSynced != true) {
-              return const Scaffold(
+              return Scaffold(
                 body: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       CircularProgressIndicator(),
                       SizedBox(height: 16),
-                      Text('بانتظار المزامنة الأولى (تحتاج إنترنت)…'),
+                      Text('بانتظار المزامنة الأولى (تحتاج إنترنت)…'.tr),
                     ],
                   ),
                 ),
@@ -107,9 +109,9 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _password.text,
       );
     } on AuthException catch (e) {
-      _error = 'تعذر الدخول: ${e.message}';
+      _error = 'تعذر الدخول: {0}'.trp([e.message]);
     } catch (_) {
-      _error = 'تعذر الاتصال. تسجيل الدخول الأول يحتاج إنترنت.';
+      _error = 'تعذر الاتصال. تسجيل الدخول الأول يحتاج إنترنت.'.tr;
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -136,16 +138,14 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: _email,
                 textDirection: TextDirection.ltr,
-                decoration: const InputDecoration(
-                  labelText: 'البريد الإلكتروني',
-                ),
+                decoration: InputDecoration(labelText: 'البريد الإلكتروني'.tr),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _password,
                 obscureText: true,
                 onSubmitted: (_) => _login(),
-                decoration: const InputDecoration(labelText: 'كلمة المرور'),
+                decoration: InputDecoration(labelText: 'كلمة المرور'.tr),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _busy ? null : _login,
-                child: const Text('دخول'),
+                child: Text('دخول'.tr),
               ),
             ],
           ),
@@ -201,41 +201,42 @@ class _CreateClinicScreenState extends State<CreateClinicScreen> {
           'p_full_name': _name.text.trim(),
         },
       );
-      _message = 'تم الإنشاء، جارٍ التحميل…';
+      _message = 'تم الإنشاء، جارٍ التحميل…'.tr;
     } catch (e) {
       _message =
-          'تعذر الإنشاء. إن كانت العيادة موجودة فاطلب من المدير إضافتك.\n$e';
+          'تعذر الإنشاء. إن كانت العيادة موجودة فاطلب من المدير إضافتك.\n{0}'
+              .trp([e]);
     }
     if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('إعداد العيادة')),
+    appBar: AppBar(title: Text('إعداد العيادة'.tr)),
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
         TextField(
           controller: _clinic,
-          decoration: const InputDecoration(labelText: 'اسم العيادة'),
+          decoration: InputDecoration(labelText: 'اسم العيادة'.tr),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _name,
-          decoration: const InputDecoration(labelText: 'اسمك (مدير العيادة)'),
+          decoration: InputDecoration(labelText: 'اسمك (مدير العيادة)'.tr),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _create, child: const Text('إنشاء')),
+        FilledButton(onPressed: _create, child: Text('إنشاء'.tr)),
         if (AppConfig.isCloud)
           TextButton(
             onPressed: () => AppScope.of(context).signOut(),
-            child: const Text('تسجيل الخروج'),
+            child: Text('تسجيل الخروج'.tr),
           )
         else
           TextButton(
             onPressed: () =>
                 pickAndRestore(context, AppScope.of(context).powersync),
-            child: const Text('عندي نسخة احتياطية'),
+            child: Text('عندي نسخة احتياطية'.tr),
           ),
         if (_message != null) Text(_message!),
       ],

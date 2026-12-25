@@ -41,6 +41,7 @@ flutter:
   assets:
     - assets/images/icon.png
     - assets/fonts/
+    - assets/i18n/strings.csv
   fonts:
     - family: NotoArabic
       fonts:

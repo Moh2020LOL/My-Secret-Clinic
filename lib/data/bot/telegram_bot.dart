@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -19,7 +21,7 @@ class TelegramBot extends ChangeNotifier {
   TelegramBot(this.app);
   final AppServices app;
 
-  String status = 'متوقف';
+  String status = 'متوقف'.tr;
   int _run = 0;
   http.Client? _client;
 
@@ -54,11 +56,11 @@ class TelegramBot extends ChangeNotifier {
         : null;
     if (!(_prefs.getBool('tg_on') ?? false) || _token.isEmpty) {
       await _wake(false);
-      _setStatus('متوقف');
+      _setStatus('متوقف'.tr);
       return;
     }
     await _wake(true);
-    _setStatus('جارٍ الاتصال…');
+    _setStatus('جارٍ الاتصال…'.tr);
     unawaited(_loop(run, _client = http.Client()));
   }
 
@@ -88,17 +90,19 @@ class TelegramBot extends ChangeNotifier {
         if (run != _run) return;
         if (r['ok'] != true) {
           if (r['error_code'] == 401) {
-            _setStatus('التوكن غير صحيح');
+            _setStatus('التوكن غير صحيح'.tr);
             await _wake(false);
             return;
           }
           // webhook قديم يمنع getUpdates.
           if (r['error_code'] == 409) await _call(client, 'deleteWebhook');
-          _setStatus('تيليجرام: ${r['description']}');
+          _setStatus('تيليجرام: {0}'.trp([r['description']]));
           await Future<void>.delayed(const Duration(seconds: 10));
           continue;
         }
-        _setStatus(_stylist?.error == null ? 'يعمل' : 'يعمل (Gemini متعذر)');
+        _setStatus(
+          _stylist?.error == null ? 'يعمل'.tr : 'يعمل (Gemini متعذر)'.tr,
+        );
         // قبل إنشاء العيادة لا نستهلك الرسائل.
         if (await app.clinic.watchClinic().first == null) {
           await Future<void>.delayed(const Duration(seconds: 10));
@@ -118,7 +122,7 @@ class TelegramBot extends ChangeNotifier {
       } catch (e) {
         if (run != _run) return;
         // لا نعرض الخطأ نفسه: رابطه يحوي التوكن.
-        _setStatus('لا يوجد اتصال، ستعاد المحاولة');
+        _setStatus('لا يوجد اتصال، ستعاد المحاولة'.tr);
         await Future<void>.delayed(const Duration(seconds: 5));
       }
     }

@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 
@@ -27,13 +29,13 @@ class ProceduresTab extends StatelessWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.add),
-            title: const Text('علاج جديد'),
+            title: Text('علاج جديد'.tr),
             onTap: () => _edit(context, null),
           ),
           if (snap.data?.isEmpty ?? false)
             ListTile(
               leading: const Icon(Icons.auto_awesome),
-              title: const Text('أضف أمثلة جاهزة للتعديل'),
+              title: Text('أضف أمثلة جاهزة للتعديل'.tr),
               onTap: () => finance.addExamples(clinic.id, clinic.kwhPrice),
             ),
           for (final p in snap.data ?? const <ProcedureLayout>[])
@@ -117,11 +119,11 @@ class _ProcedureEditorState extends State<ProcedureEditor> {
     final c = widget.clinic.currency;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('قالب العلاج'),
+        title: Text('قالب العلاج'.tr),
         actions: [
           if (widget.procedure != null)
             IconButton(
-              tooltip: 'إخفاء',
+              tooltip: 'إخفاء'.tr,
               icon: const Icon(Icons.archive),
               onPressed: () => _save(active: false),
             ),
@@ -132,17 +134,17 @@ class _ProcedureEditorState extends State<ProcedureEditor> {
         children: [
           TextField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'اسم العلاج'),
+            decoration: InputDecoration(labelText: 'اسم العلاج'.tr),
           ),
           const SizedBox(height: 10),
           NumberField(
             controller: _price,
-            label: 'سعر العلاج ($c)',
+            label: 'سعر العلاج ({0})'.trp([c]),
             onChanged: (_) => setState(() {}),
           ),
           NumberField(
             controller: _other,
-            label: 'تكاليف أخرى: تعقيم، قفازات… ($c)',
+            label: 'تكاليف أخرى: تعقيم، قفازات… ({0})'.trp([c]),
             onChanged: (_) => setState(() {}),
           ),
           LinesEditor(
@@ -152,13 +154,15 @@ class _ProcedureEditorState extends State<ProcedureEditor> {
           ),
           Card(
             child: ListTile(
-              title: Text('تكلفة الجلسة: ${money(cost.total, c)}'),
-              subtitle: Text('الربح المتوقع: ${money(price - cost.total, c)}'),
+              title: Text('تكلفة الجلسة: {0}'.trp([money(cost.total, c)])),
+              subtitle: Text(
+                'الربح المتوقع: {0}'.trp([money(price - cost.total, c)]),
+              ),
             ),
           ),
           FilledButton(
             onPressed: _ready ? () => _save() : null,
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -178,22 +182,22 @@ class MaterialsTab extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('العملة وسعر الكهرباء'),
+        title: Text('العملة وسعر الكهرباء'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: currency,
-              decoration: const InputDecoration(labelText: 'العملة'),
+              decoration: InputDecoration(labelText: 'العملة'.tr),
             ),
             const SizedBox(height: 10),
-            NumberField(controller: kwh, label: 'سعر الكيلوواط ساعة'),
+            NumberField(controller: kwh, label: 'سعر الكيلوواط ساعة'.tr),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حفظ'),
+            child: Text('حفظ'.tr),
           ),
         ],
       ),
@@ -229,31 +233,31 @@ class MaterialsTab extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('مادة'),
+          title: Text('مادة'.tr),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: name,
-                  decoration: const InputDecoration(labelText: 'الاسم'),
+                  decoration: InputDecoration(labelText: 'الاسم'.tr),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   initialValue: unit,
-                  decoration: const InputDecoration(labelText: 'تُستهلك بوحدة'),
+                  decoration: InputDecoration(labelText: 'تُستهلك بوحدة'.tr),
                   items: [
                     for (final u in unitLabels.entries)
-                      DropdownMenuItem(value: u.key, child: Text(u.value)),
+                      DropdownMenuItem(value: u.key, child: Text(u.value.tr)),
                   ],
                   onChanged: (v) => setState(() => unit = v!),
                 ),
                 const SizedBox(height: 10),
-                NumberField(controller: price, label: 'سعر العبوة كاملة'),
-                NumberField(controller: qty, label: 'كم في العبوة؟'),
+                NumberField(controller: price, label: 'سعر العبوة كاملة'.tr),
+                NumberField(controller: qty, label: 'كم في العبوة؟'.tr),
                 NumberField(
                   controller: low,
-                  label: 'نبهني عندما يبقى (بوحدة الاستهلاك)',
+                  label: 'نبهني عندما يبقى (بوحدة الاستهلاك)'.tr,
                 ),
                 if (unit == 'ml')
                   DropdownButton<String>(
@@ -262,14 +266,14 @@ class MaterialsTab extends StatelessWidget {
                       for (final v in volumeFactors.keys)
                         DropdownMenuItem(
                           value: v,
-                          child: Text('حجم العبوة بـ$v'),
+                          child: Text('حجم العبوة بـ{0}'.trp([v.tr])),
                         ),
                     ],
                     onChanged: (v) => setState(() => volume = v!),
                   ),
                 if (m != null)
                   SwitchListTile(
-                    title: const Text('مستعملة'),
+                    title: Text('مستعملة'.tr),
                     value: active,
                     onChanged: (v) => setState(() => active = v),
                   ),
@@ -279,7 +283,7 @@ class MaterialsTab extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حفظ'),
+              child: Text('حفظ'.tr),
             ),
           ],
         ),
@@ -312,14 +316,14 @@ class MaterialsTab extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: Text('مخزون ${m.name}'),
+          title: Text('مخزون {0}'.trp([m.name])),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('اشتريت')),
-                  ButtonSegment(value: true, label: Text('جرد')),
+                segments: [
+                  ButtonSegment(value: false, label: Text('اشتريت'.tr)),
+                  ButtonSegment(value: true, label: Text('جرد'.tr)),
                 ],
                 selected: {isCount},
                 onSelectionChanged: (v) => setState(() => isCount = v.first),
@@ -328,15 +332,15 @@ class MaterialsTab extends StatelessWidget {
               NumberField(
                 controller: value,
                 label: isCount
-                    ? 'الموجود الآن (${unitLabels[m.unit]})'
-                    : 'عدد العبوات',
+                    ? 'الموجود الآن ({0})'.trp([unitLabels[m.unit]?.tr])
+                    : 'عدد العبوات'.tr,
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حفظ'),
+              child: Text('حفظ'.tr),
             ),
           ],
         ),
@@ -364,19 +368,19 @@ class MaterialsTab extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('جهاز'),
+          title: Text('جهاز'.tr),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'الاسم'),
+                decoration: InputDecoration(labelText: 'الاسم'.tr),
               ),
               const SizedBox(height: 10),
-              NumberField(controller: watts, label: 'قدرة السحب (واط)'),
+              NumberField(controller: watts, label: 'قدرة السحب (واط)'.tr),
               if (d != null)
                 SwitchListTile(
-                  title: const Text('مستعمل'),
+                  title: Text('مستعمل'.tr),
                   value: active,
                   onChanged: (v) => setState(() => active = v),
                 ),
@@ -385,7 +389,7 @@ class MaterialsTab extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حفظ'),
+              child: Text('حفظ'.tr),
             ),
           ],
         ),
@@ -405,18 +409,26 @@ class MaterialsTab extends StatelessWidget {
   Widget _materialTile(BuildContext context, MaterialItem m, double? left) {
     final low = m.active == 1 && left != null && left <= m.lowStock;
     final stock = left == null
-        ? 'المخزون غير متتبع'
-        : 'المتبقي ${trimNumber(double.parse(left.toStringAsFixed(2)))} ${unitLabels[m.unit]}';
+        ? 'المخزون غير متتبع'.tr
+        : 'المتبقي {0} {1}'.trp([
+            trimNumber(double.parse(left.toStringAsFixed(2))),
+            unitLabels[m.unit]?.tr,
+          ]);
     return ListTile(
       leading: low
           ? const Icon(Icons.warning_amber, color: Colors.orange)
           : null,
       title: Text(m.name),
       subtitle: Text(
-        'العبوة ${money(m.packagePrice, clinic.currency)} / ${trimNumber(m.packageQty)} ${unitLabels[m.unit]}\n$stock',
+        'العبوة {0} / {1} {2}\n{3}'.trp([
+          money(m.packagePrice, clinic.currency),
+          trimNumber(m.packageQty),
+          unitLabels[m.unit]?.tr,
+          stock,
+        ]),
       ),
       trailing: IconButton(
-        tooltip: 'المخزون',
+        tooltip: 'المخزون'.tr,
         icon: const Icon(Icons.inventory_2),
         onPressed: () => _stock(context, m),
       ),
@@ -432,15 +444,18 @@ class MaterialsTab extends StatelessWidget {
         if (admin)
           ListTile(
             leading: const Icon(Icons.bolt),
-            title: const Text('العملة وسعر الكهرباء'),
+            title: Text('العملة وسعر الكهرباء'.tr),
             subtitle: Text(
-              '${clinic.currency} • ${trimNumber(clinic.kwhPrice)} لكل كيلوواط ساعة',
+              '{0} • {1} لكل كيلوواط ساعة'.trp([
+                clinic.currency,
+                trimNumber(clinic.kwhPrice),
+              ]),
             ),
             onTap: () => _pricing(context),
           ),
         ListTile(
           leading: const Icon(Icons.add),
-          title: const Text('مادة جديدة'),
+          title: Text('مادة جديدة'.tr),
           onTap: () => _material(context, null),
         ),
         StreamBuilder<Map<String, double>>(
@@ -458,7 +473,7 @@ class MaterialsTab extends StatelessWidget {
         const Divider(),
         ListTile(
           leading: const Icon(Icons.add),
-          title: const Text('جهاز جديد'),
+          title: Text('جهاز جديد'.tr),
           onTap: () => _device(context, null),
         ),
         StreamBuilder<List<Device>>(
@@ -468,7 +483,7 @@ class MaterialsTab extends StatelessWidget {
               for (final d in snap.data ?? const <Device>[])
                 ListTile(
                   title: Text(d.name),
-                  subtitle: Text('${trimNumber(d.watts)} واط'),
+                  subtitle: Text('{0} واط'.trp([trimNumber(d.watts)])),
                   onTap: () => _device(context, d),
                 ),
             ],

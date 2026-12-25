@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -40,7 +42,7 @@ class _WeekScreenState extends State<WeekScreen> {
           exception: true,
         ),
         icon: const Icon(Icons.priority_high),
-        label: const Text('موعد استثنائي'),
+        label: Text('موعد استثنائي'.tr),
       ),
       body: Column(
         children: [
@@ -48,16 +50,16 @@ class _WeekScreenState extends State<WeekScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'الأسبوع السابق',
+                tooltip: 'الأسبوع السابق'.tr,
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () =>
                     setState(() => _weekStart = addDays(_weekStart, -7)),
               ),
               Text(
-                '${formatDay(days.first)} — ${days.last.day}/${days.last.month}',
+                '${uiDay(days.first)} — ${days.last.day}/${days.last.month}',
               ),
               IconButton(
-                tooltip: 'الأسبوع التالي',
+                tooltip: 'الأسبوع التالي'.tr,
                 icon: const Icon(Icons.arrow_forward),
                 onPressed: () =>
                     setState(() => _weekStart = addDays(_weekStart, 7)),
@@ -162,7 +164,7 @@ class _WeekScreenState extends State<WeekScreen> {
                           top: _headerHeight + (m - first) * _pxPerMin,
                           right: 4,
                           child: Text(
-                            formatMinutes(m),
+                            uiTime(m),
                             style: const TextStyle(fontSize: 11),
                           ),
                         ),
@@ -222,7 +224,7 @@ class _WeekScreenState extends State<WeekScreen> {
             height: _headerHeight,
             child: Center(
               child: Text(
-                '${weekdayNames[date.weekday]} ${date.day}/${date.month}',
+                '${weekdayNames[date.weekday]!.tr} ${date.day}/${date.month}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -262,7 +264,7 @@ class _WeekScreenState extends State<WeekScreen> {
                           border: Border.all(color: Colors.teal.shade100),
                         ),
                         child: Text(
-                          formatMinutes(m),
+                          uiTime(m),
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.teal.shade700,
@@ -280,8 +282,11 @@ class _WeekScreenState extends State<WeekScreen> {
                       first,
                       ColoredBox(
                         color: Colors.amber.shade100,
-                        child: const Center(
-                          child: Text('استراحة', style: TextStyle(fontSize: 9)),
+                        child: Center(
+                          child: Text(
+                            'استراحة'.tr,
+                            style: TextStyle(fontSize: 9),
+                          ),
                         ),
                       ),
                     ),
@@ -301,7 +306,7 @@ class _WeekScreenState extends State<WeekScreen> {
                             ? Colors.orange.shade200
                             : Colors.teal.shade200,
                         child: Text(
-                          '${formatMinutes(v.appointment.startMin)} ${v.patient.fullName}',
+                          '${uiTime(v.appointment.startMin)} ${v.patient.fullName}',
                           overflow: TextOverflow.fade,
                           style: const TextStyle(fontSize: 11),
                         ),

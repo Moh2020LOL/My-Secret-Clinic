@@ -1,3 +1,5 @@
+import '../../core/i18n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/text_utils.dart';
@@ -44,7 +46,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           ),
         ),
         icon: const Icon(Icons.person_add),
-        label: const Text('مريض جديد'),
+        label: Text('مريض جديد'.tr),
       ),
       body: Column(
         children: [
@@ -54,8 +56,8 @@ class _PatientsScreenState extends State<PatientsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'بحث بالاسم أو الجوال',
+                  decoration: InputDecoration(
+                    labelText: 'بحث بالاسم أو الجوال'.tr,
                     prefixIcon: Icon(Icons.search),
                   ),
                   onChanged: (v) => setState(() => _query = v),
@@ -66,7 +68,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                   children: [
                     for (final f in _Medical.values)
                       FilterChip(
-                        label: Text(f.label),
+                        label: Text(f.label.tr),
                         selected: _filters.contains(f),
                         onSelected: (on) => setState(
                           () => on ? _filters.add(f) : _filters.remove(f),
@@ -97,7 +99,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                     );
                   }).toList();
                   if (items.isEmpty)
-                    return const Center(child: Text('لا يوجد مرضى'));
+                    return Center(child: Text('لا يوجد مرضى'.tr));
                   return ListView.builder(
                     padding: const EdgeInsets.only(bottom: 88),
                     itemCount: items.length,
