@@ -8,6 +8,7 @@ import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../../domain/enums.dart';
 import '../finance/treatments.dart';
+import '../reports/reports.dart';
 import 'patient_form.dart';
 
 class PatientDetails extends StatelessWidget {
@@ -132,6 +133,11 @@ class PatientDetails extends StatelessWidget {
                         title: Text(label),
                         subtitle: Text(value),
                       ),
+                  ReportsSection(
+                    clinic: clinic,
+                    doctorId: doctorId,
+                    patient: p,
+                  ),
                   TreatmentsSection(
                     clinic: clinic,
                     doctorId: doctorId,

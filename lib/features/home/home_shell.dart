@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart' show SyncStatus;
 
 import '../../core/config.dart';
+import '../../core/motion.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -57,18 +58,31 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
             (
-              'جدول اليوم'.tr,
-              Icons.today,
-              TodayScreen(
-                key: ValueKey(doctorId),
-                clinic: clinic,
-                doctorId: doctorId,
+              'المواعيد'.tr,
+              Icons.calendar_month,
+              DefaultTabController(
+                key: ValueKey('appointments-$doctorId'),
+                length: 2,
+                child: Column(
+                  children: [
+                    TabBar(
+                      tabs: [
+                        Tab(text: 'اليوم'.tr),
+                        Tab(text: 'الأسبوع'.tr),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          TodayScreen(clinic: clinic, doctorId: doctorId),
+                          WeekScreen(clinic: clinic, doctorId: doctorId),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            (
-              'الأسبوع'.tr,
-              Icons.calendar_view_week,
-              WeekScreen(clinic: clinic, doctorId: doctorId),
             ),
             (
               'المرضى'.tr,
@@ -146,7 +160,9 @@ class _HomeShellState extends State<HomeShell> {
                         ),
                     ],
                   ),
-                Expanded(child: entries[index].$3),
+                Expanded(
+                  child: Appear(key: ValueKey(index), child: entries[index].$3),
+                ),
               ],
             ),
             bottomNavigationBar: wide

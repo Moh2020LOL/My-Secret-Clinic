@@ -171,6 +171,27 @@ class StockEntries extends Table with IdTable, ClinicTable {
   TextColumn get createdAt => text().nullable()();
 }
 
+@DataClassName('LayoutRow')
+class ReportLayouts extends Table with IdTable, ClinicTable {
+  TextColumn get doctorId => text().nullable()();
+  TextColumn get kind => text()();
+  TextColumn get layoutKey => text()();
+  TextColumn get specialty => text()();
+  TextColumn get title => text()();
+  TextColumn get fields => text()();
+  IntColumn get active => integer()();
+}
+
+@DataClassName('PatientReport')
+class PatientReports extends Table with IdTable, ClinicTable {
+  TextColumn get patientId => text()();
+  TextColumn get doctorId => text()();
+  TextColumn get day => text()();
+  TextColumn get title => text()();
+  TextColumn get content => text()();
+  TextColumn get createdAt => text().nullable()();
+}
+
 @DriftDatabase(
   tables: [
     Clinics,
@@ -188,6 +209,8 @@ class StockEntries extends Table with IdTable, ClinicTable {
     Expenses,
     Payments,
     StockEntries,
+    ReportLayouts,
+    PatientReports,
   ],
 )
 class AppDatabase extends _$AppDatabase {

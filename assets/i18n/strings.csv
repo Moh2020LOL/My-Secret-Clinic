@@ -345,3 +345,21 @@ Graph API version (مثل v00.0),,Graph API version (like v00.0)
 الأحد,,Sunday
 ص,,AM
 م,,PM
+المواعيد,,Appointments
+تصفية,,Filter
+اختر النموذج,,Choose a template
+النماذج والاختصاصات,,Templates and specialties
+اختر اختصاصك أولاً,,Choose your specialty first
+تعذرت المشاركة: {0},,Sharing failed: {0}
+حذف التقرير؟,,Delete report?
+تقرير طبي جديد,,New medical report
+مشاركة,,Share
+واتساب,,WhatsApp
+مشاركة PDF,,Share PDF
+نموذج جديد,,New template
+شغّل اختصاصك فقط، ثم عدّل نماذجه كما تريد.,,"Turn on only your specialty, then edit its templates as you like."
+املأ كل الخانات,,Fill in all fields
+الاختصاص,,Specialty
+الحقول (سطر لكل حقل),,Fields (one per line)
+صباح الخير، {0},,"Good morning, {0}"
+مساء الخير، {0},,"Good evening, {0}"

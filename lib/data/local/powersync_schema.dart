@@ -159,6 +159,26 @@ const powersyncSchema = Schema([
     Column.text('created_at'),
   ]),
 
+  Table('report_layouts', [
+    Column.text('clinic_id'),
+    Column.text('doctor_id'),
+    Column.text('kind'),
+    Column.text('layout_key'),
+    Column.text('specialty'),
+    Column.text('title'),
+    Column.text('fields'),
+    Column.integer('active'),
+  ]),
+  Table('patient_reports', [
+    Column.text('clinic_id'),
+    Column.text('patient_id'),
+    Column.text('doctor_id'),
+    Column.text('day'),
+    Column.text('title'),
+    Column.text('content'),
+    Column.text('created_at'),
+  ]),
+
   // جداول محلية فقط (لا تُزامَن): الصور نفسها وطوابير الرفع/الحذف وأخطاء المزامنة.
   Table.localOnly('file_cache', [
     Column.text('data'),

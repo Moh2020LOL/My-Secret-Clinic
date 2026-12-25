@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 const clinicTeal = Color(0xFF0E7C86);
 
 /// Classic Medical: أبيض هادئ أو أسود، تركواز، بطاقات ناعمة بلا ظلال ثقيلة.
@@ -38,7 +40,7 @@ ThemeData buildTheme(Brightness brightness) {
       color: card,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: line),
       ),
     ),
@@ -53,5 +55,19 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(backgroundColor: card),
     dividerTheme: DividerThemeData(color: line),
     visualDensity: VisualDensity.comfortable,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values) p: const SoftPageTransitions(),
+      },
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+        shape: const StadiumBorder(),
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      shape: StadiumBorder(),
+    ),
   );
 }

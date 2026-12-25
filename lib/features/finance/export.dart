@@ -153,3 +153,20 @@ Future<void> exportPdf(
   );
   await _share(await doc.save(), 'report $from $to.pdf', 'application/pdf');
 }
+
+/// تقرير طبي نصي إلى PDF ومشاركته (واتساب، بريد…).
+Future<void> exportTextPdf(String text, String name) async {
+  final doc = pw.Document(theme: await _theme());
+  final arabic = RegExp('[\u0600-\u06FF]').hasMatch(text);
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      textDirection: arabic ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+      build: (context) => [
+        for (final line in text.split('\n'))
+          line.isEmpty ? pw.SizedBox(height: 8) : pw.Text(line),
+      ],
+    ),
+  );
+  await _share(await doc.save(), name.replaceAll('/', '-'), 'application/pdf');
+}

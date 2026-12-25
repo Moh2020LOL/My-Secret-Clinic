@@ -2,6 +2,8 @@ import '../../core/i18n.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../core/motion.dart';
+
 import '../../core/text_utils.dart';
 import '../../data/app_services.dart';
 import '../../data/local/database.dart';
@@ -105,16 +107,21 @@ class _PatientsScreenState extends State<PatientsScreen> {
                     itemCount: items.length,
                     itemBuilder: (context, i) {
                       final p = items[i];
-                      return ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.person)),
-                        title: Text(p.fullName),
-                        subtitle: Text(p.phone),
-                        onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => PatientDetails(
-                              clinic: widget.clinic,
-                              doctorId: widget.doctorId,
-                              patientId: p.id,
+                      return Appear(
+                        index: i,
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            child: Icon(Icons.person),
+                          ),
+                          title: Text(p.fullName),
+                          subtitle: Text(p.phone),
+                          onTap: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => PatientDetails(
+                                clinic: widget.clinic,
+                                doctorId: widget.doctorId,
+                                patientId: p.id,
+                              ),
                             ),
                           ),
                         ),

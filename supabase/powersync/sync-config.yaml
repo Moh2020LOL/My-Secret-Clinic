@@ -21,3 +21,5 @@ streams:
       - SELECT * FROM expenses WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role = 'admin')
       - SELECT * FROM payments WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
       - SELECT * FROM stock_entries WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM report_layouts WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))
+      - SELECT * FROM patient_reports WHERE clinic_id IN (SELECT clinic_id FROM staff WHERE user_id = auth.user_id() AND role IN ('admin','doctor'))

@@ -2,6 +2,8 @@ import '../../core/i18n.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../core/motion.dart';
+
 import '../../core/format.dart';
 import '../../core/text_utils.dart';
 import '../../data/app_services.dart';
@@ -25,6 +27,7 @@ class _TodayScreenState extends State<TodayScreen> {
   AppointmentStatus? _status;
   AppointmentKind? _kind;
   bool? _automatic;
+  bool _showFilters = false;
 
   Widget _chips<T>(
     List<(T, String)> options,
@@ -72,30 +75,52 @@ class _TodayScreenState extends State<TodayScreen> {
                   decoration: InputDecoration(
                     labelText: 'بحث بالاسم أو الجوال'.tr,
                     prefixIcon: Icon(Icons.search),
+                    suffixIcon: IconButton(
+                      tooltip: 'تصفية'.tr,
+                      icon: Icon(
+                        _showFilters
+                            ? Icons.filter_list_off
+                            : Icons.filter_list,
+                      ),
+                      // الإخفاء يلغي التصفية حتى لا تختفي مواعيد دون سبب ظاهر.
+                      onPressed: () => setState(() {
+                        _showFilters = !_showFilters;
+                        if (!_showFilters) {
+                          _status = null;
+                          _kind = null;
+                          _automatic = null;
+                        }
+                      }),
+                    ),
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
                 const SizedBox(height: 8),
-                _chips<AppointmentStatus>(
-                  [for (final s in AppointmentStatus.values) (s, s.label.tr)],
-                  _status,
-                  (v) => _status = v,
-                ),
-                Wrap(
-                  spacing: 16,
-                  children: [
-                    _chips<AppointmentKind>(
-                      [for (final k in AppointmentKind.values) (k, k.label.tr)],
-                      _kind,
-                      (v) => _kind = v,
-                    ),
-                    _chips<bool>(
-                      [(false, 'يدوي'.tr), (true, 'تلقائي'.tr)],
-                      _automatic,
-                      (v) => _automatic = v,
-                    ),
-                  ],
-                ),
+                if (_showFilters) ...[
+                  _chips<AppointmentStatus>(
+                    [for (final s in AppointmentStatus.values) (s, s.label.tr)],
+                    _status,
+                    (v) => _status = v,
+                  ),
+                  Wrap(
+                    spacing: 16,
+                    children: [
+                      _chips<AppointmentKind>(
+                        [
+                          for (final k in AppointmentKind.values)
+                            (k, k.label.tr),
+                        ],
+                        _kind,
+                        (v) => _kind = v,
+                      ),
+                      _chips<bool>(
+                        [(false, 'يدوي'.tr), (true, 'تلقائي'.tr)],
+                        _automatic,
+                        (v) => _automatic = v,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -129,7 +154,8 @@ class _TodayScreenState extends State<TodayScreen> {
                 return ListView.builder(
                   padding: const EdgeInsets.only(bottom: 88),
                   itemCount: items.length,
-                  itemBuilder: (context, i) => _tile(context, items[i]),
+                  itemBuilder: (context, i) =>
+                      Appear(index: i, child: _tile(context, items[i])),
                 );
               },
             ),

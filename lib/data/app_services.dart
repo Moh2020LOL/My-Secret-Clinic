@@ -18,6 +18,7 @@ import 'repositories/appointment_repository.dart';
 import 'repositories/clinic_repository.dart';
 import 'repositories/finance_repository.dart';
 import 'repositories/patient_repository.dart';
+import 'repositories/report_repository.dart';
 
 class AppServices {
   AppServices._(this.powersync, this.db)
@@ -25,7 +26,8 @@ class AppServices {
       clinic = ClinicRepository(db),
       patients = PatientRepository(db),
       appointments = AppointmentRepository(db),
-      finance = FinanceRepository(db);
+      finance = FinanceRepository(db),
+      reports = ReportRepository(db);
 
   final PowerSyncDatabase powersync;
   final AppDatabase db;
@@ -34,6 +36,7 @@ class AppServices {
   final PatientRepository patients;
   final AppointmentRepository appointments;
   final FinanceRepository finance;
+  final ReportRepository reports;
   late final TelegramBot bot = TelegramBot(this);
 
   /// للنمط السحابي فقط.
